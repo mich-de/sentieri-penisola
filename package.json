@@ -1,0 +1,1 @@
+{"name":"sentieri-penisola","private":true,"scripts":{"build":"node scripts/decode.mjs"}}
