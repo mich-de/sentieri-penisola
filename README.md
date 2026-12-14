@@ -11,7 +11,7 @@ Un'idea di Michele De Angelis · mdeangelis.me
 
 ## Struttura
 - `index.html` — sito bilingue (ricerca, filtri, sentieri, archivio, eventi)
-- `giovis-encoded/` — file Giovis (pagine, PDF, cartine/QR) in base64, perché il push via connettore accetta solo testo; `scripts/decode.mjs` li ripristina in `dist/giovis/` in build Vercel e riscrive i link a giovis.com verso le copie interne.
+- `giovis-encoded/` — file Giovis (pagine, PDF, cartine/QR) in base64, perché il push via connettore accetta solo testo; `scripts/decode.mjs` li ripristina in `dist/giovis/` in build Vercel, riscrive i link a giovis.com verso le copie interne e stilizza ogni pagina `/giovis/*.htm` come il sito (carta/inchiostro, Fraunces/Newsreader, barra superiore e footer Sentieri), senza riscrivere le descrizioni originali.
 - `vercel.json` — redirect permanente dell'host `sentieri-penisola-git.vercel.app` sul sito unico.
 
 ## Pubblicazione
