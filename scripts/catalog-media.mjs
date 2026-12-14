@@ -66,9 +66,13 @@ const O={
  'trailmaps/6Faito200.gif.webp':['Preferite 6 · Monte Faito','Cartina percorso',ML,'Monte Faito'],
  'trailmaps/7Ferr200.gif.webp':['Preferite 7 · Ferrata e Lattari','Cartina percorso',ML,'Monti Lattari'],
 };
+const EXTRA={
+ 'maratrail/maratrail/AT1305x760.gif.webp':{titolo:'Animal Trail Agerola — anello di 50 km (2010)',titoloEn:'Animal Trail Agerola — 50 km loop (2010)',tipo:'Cartina percorso',area:CA,luogo:'Bomerano, Agerola — Santa Maria del Castello — Nocelle, Positano',anno:'2010',pagina:'/percorsi/maratrail/maratrail/animtrail/',descrizione:'Cartina storica del percorso ad anello di 50 km con partenza e arrivo a Bomerano, Agerola: San Lazzaro, Monte Rotondo, Santa Maria ai Monti, Crocella, Santa Maria del Castello, Montepertuso, Nocelle e Sentiero degli Dei. Non è una traccia GPS: verifica sempre condizioni e chiusure.',descrizioneEn:'Historical map of the 50 km loop starting and finishing in Bomerano, Agerola: San Lazzaro, Monte Rotondo, Santa Maria ai Monti, Crocella, Santa Maria del Castello, Montepertuso, Nocelle and the Path of the Gods. It is not a GPS track: always check current conditions and closures.'}
+};
 const titleize=f=>{const t=f.split('/').pop().replace(/\.(gif|jpg|pdf)(\.webp)?$/i,'').replace(/([a-z])([A-Z])/g,'$1 $2').replace(/[-_]+/g,' ').trim();return t.charAt(0).toUpperCase()+t.slice(1)};
 function classify(m){
   const mara=maraOf(m);if(mara)return[mara.title,mara.type,mara.area,mara.place];
+  if(EXTRA[m])return[EXTRA[m].titolo,EXTRA[m].tipo,EXTRA[m].area,EXTRA[m].luogo];
   if(O[m])return O[m];
   const pdf=/\.pdf$/i.test(m), low=m.toLowerCase();
   if(m.startsWith('costeSorrentoAmalfi/')){const n=m.match(/map(\d+)/)[1];
@@ -106,9 +110,9 @@ const catalog=media.map(m=>{
   const key=titolo.toLowerCase().replace(/ \(versione jpg\)| · maratrail/g,'');
   const dup=seen.has(key)&&!/tavola|preferite/.test(titolo)?seen.get(key):null;
   if(!dup)seen.set(key,m);
-  const mara=maraOf(m);return{file:m,titolo,...(mara?{titoloEn:mara.titleEn,descrizione:mara.desc,descrizioneEn:mara.descEn,pagine:mara.pages}:{}),tipo,area,luogo,formato:/\.pdf$/i.test(m)?'PDF':'WebP',
-    anno:(m.match(/20\d\d/)||[''])[0],url:urlOf(m),
-    pagina:refs.length?'/percorsi/'+slugPath(refs[0])+'/':'',
+  const mara=maraOf(m),extra=EXTRA[m];return{file:m,titolo,...(mara?{titoloEn:mara.titleEn,descrizione:mara.desc,descrizioneEn:mara.descEn,pagine:mara.pages}:extra?{titoloEn:extra.titoloEn,descrizione:extra.descrizione,descrizioneEn:extra.descrizioneEn}:{}),tipo,area,luogo,formato:/\.pdf$/i.test(m)?'PDF':'WebP',
+    anno:extra?.anno||(m.match(/20\d\d/)||[''])[0],url:urlOf(m),
+    pagina:extra?.pagina||(refs.length?'/percorsi/'+slugPath(refs[0])+'/':''),
     inCartine:!dup&&/^(Cartina|PDF — cartina|Profilo)/.test(tipo)&&area!==ES&&area!==NG, // duplicati (stesso PDF in capri/ e maratrail/maps/) fuori dall'elenco
     ...(dup?{duplicatoDi:dup}:{})};
 });

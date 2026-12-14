@@ -1828,14 +1828,17 @@
  },
  {
   "file": "maratrail/maratrail/AT1305x760.gif.webp",
-  "titolo": "AT1305x760 · MaraTrail",
+  "titolo": "Animal Trail Agerola — anello di 50 km (2010)",
+  "titoloEn": "Animal Trail Agerola — 50 km loop (2010)",
+  "descrizione": "Cartina storica del percorso ad anello di 50 km con partenza e arrivo a Bomerano, Agerola: San Lazzaro, Monte Rotondo, Santa Maria ai Monti, Crocella, Santa Maria del Castello, Montepertuso, Nocelle e Sentiero degli Dei. Non è una traccia GPS: verifica sempre condizioni e chiusure.",
+  "descrizioneEn": "Historical map of the 50 km loop starting and finishing in Bomerano, Agerola: San Lazzaro, Monte Rotondo, Santa Maria ai Monti, Crocella, Santa Maria del Castello, Montepertuso, Nocelle and the Path of the Gods. It is not a GPS track: always check current conditions and closures.",
   "tipo": "Cartina percorso",
-  "area": "Penisola Sorrentina e Costiera Amalfitana",
-  "luogo": "MaraTrail",
+  "area": "Costiera Amalfitana",
+  "luogo": "Bomerano, Agerola — Santa Maria del Castello — Nocelle, Positano",
   "formato": "WebP",
-  "anno": "",
+  "anno": "2010",
   "url": "/media/maratrail/maratrail/AT1305x760.gif.webp",
-  "pagina": "",
+  "pagina": "/percorsi/maratrail/maratrail/animtrail/",
   "inCartine": true
  },
  {
