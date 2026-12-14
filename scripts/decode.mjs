@@ -318,7 +318,7 @@ const mapViewer=(rel)=>{
  const title=/sirenuse/i.test(rel)?'Sentiero delle Sirenuse':name;
  const media='/media/'+rel.split('/').map(encodeURIComponent).join('/');
  const sirenuse=/sirenuse/i.test(rel);
- const gpx=sirenuse?`<a class="btn primary" href="https://de.wikiloc.com/routen-wandern/sentiero-delle-sirenuse-71924600" target="_blank" rel="noopener">Traccia GPX/KML su Wikiloc ↗</a><a class="btn" href="https://www.alltrails.com/it-it/sentiero/italy/campania/sant-agata-sentiero-delle-sirenuse" target="_blank" rel="noopener">Apri in AllTrails ↗</a>`:`<span class="note">Traccia GPX: in preparazione percorso per percorso, solo da tracce verificate (mai inventate dalla cartina).</span>`;
+ const gpx=sirenuse?`<a class="btn primary" href="https://it.wikiloc.com/percorsi-escursionismo/sentiero-delle-sirenuse-71924600" target="_blank" rel="noopener">Traccia GPX/KML su Wikiloc ↗</a><a class="btn" href="https://www.alltrails.com/it-it/sentiero/italy/campania/sant-agata-sentiero-delle-sirenuse" target="_blank" rel="noopener">Apri in AllTrails ↗</a>`:`<span class="note">Traccia GPX: in preparazione percorso per percorso, solo da tracce verificate (mai inventate dalla cartina).</span>`;
  return `<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} · Cartina hiking · Sentieri della Penisola</title><meta name="description" content="Cartina hiking ${esc(title)}: zoom, download WebP, GPX e app di navigazione. Fonte Giovanni Visetti.">
 <link rel="canonical" href="https://sentieri-penisola.vercel.app/cartine/${mapSlug(rel)}/">
