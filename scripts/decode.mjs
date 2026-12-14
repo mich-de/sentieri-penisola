@@ -1,6 +1,14 @@
 import fs from 'node:fs';import path from 'node:path';
-fs.rmSync('dist',{recursive:true,force:true});fs.mkdirSync('dist/giovis',{recursive:true});
-fs.copyFileSync('index.html','dist/index.html');
+fs.rmSync('dist',{recursive:true,force:true});fs.mkdirSync('dist/percorsi',{recursive:true});fs.mkdirSync('dist/media',{recursive:true});
+// URL pubblici puliti/SEO: niente .htm e niente /giovis/ esposti.
+// Pagine originali -> /percorsi/<slug>/, cartine/PDF/foto -> /media/<file>.
+// I vecchi URL /giovis/*.htm redirigono (vercel.json).
+const slugSeg=x=>{try{x=decodeURIComponent(x)}catch{}return x.replace(/\.html?$/i,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')};
+const slugPath=rel=>rel.split('/').map(slugSeg).filter(Boolean).join('/');
+const isMap=rel=>/(^|\/)(maps|trailmaps|QR)\//i.test(rel)&&/\.webp$/i.test(rel);
+const mapSlug=rel=>slugPath(rel.replace(/\.webp$/i,''));
+const cleanUrl=rel=>/\.html?$/i.test(rel)?'/percorsi/'+slugPath(rel)+'/':isMap(rel)?'/cartine/'+mapSlug(rel)+'/':'/media/'+rel.split('/').map(encodeURIComponent).join('/');
+const pageUrls=[];
 const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(d,e.name)):[path.join(d,e.name)]);
 // Le descrizioni originali restano integrali e interne: i link a giovis.com
 // (e i vecchi file:///…/giovis.com/…) puntano alle copie /giovis/ di questo
@@ -76,7 +84,8 @@ const TOP=`<div class="sp-progress" id="sp-progress"></div><div class="sp-top"><
 <main class="sp-wrap"><article class="sp-card">`;
 const FOOT=`</article></main><footer class="sp-foot"><div class="sp-foot-in"><p><b>Sentieri della Penisola</b> &middot; hiking, percorsi e camminate tra Sorrento, Costiera Amalfitana, Monti Lattari e Capri.<br>Informazioni, descrizioni, cartine e foto: &copy; Giovanni Visetti. Un'idea di Michele De Angelis &middot; <a href="https://mdeangelis.me">mdeangelis.me</a></p><p><a href="/">&larr; Torna a Sentieri della Penisola</a></p></div></footer><a class="sp-up" href="#" aria-label="Torna su">&uarr;</a>
 <script>(function(){var t=(document.title||"").trim();var h=document.getElementById("sp-title");if(h)h.textContent=t||"Descrizione originale";if(window.self!==window.top)document.body.classList.add("sp-embedded");document.querySelectorAll("img").forEach(function(i){i.loading="lazy"});var bar=document.getElementById("sp-progress");addEventListener("scroll",function(){var d=document.documentElement;var m=d.scrollHeight-d.clientHeight;bar.style.width=(m>0?(d.scrollTop/m*100):0)+"%"});})();</script>`;
-const stylize=s=>{
+const stylize=(s,rel)=>{
+ if(rel)s=s.replace(/<head[^>]*>/i,m=>m+'<link rel="canonical" href="https://sentieri-penisola.vercel.app'+cleanUrl(rel)+'">');
  if(/id="sp-style"/.test(s))return s;
  if(/<frameset/i.test(s))return s;
  if(/<\/head>/i.test(s))s=s.replace(/<\/head>/i,HEAD+'</head>');
@@ -88,17 +97,73 @@ const stylize=s=>{
  else s+=FOOT;
  return s;
 };
-const internalize=buf=>{
- const s=buf.toString('latin1');
- const out=s.replace(/https?:\/\/(?:www\.)?giovis\.com\//g,'/giovis/')
-            .replace(/https?:\/\/(?:www\.)?giovis\.com(?=["'\s<>])/g,'/giovis/')
-            .replace(/file:\/\/\/[^"'\s<>]*?giovis\.com\//g,'/giovis/')
-            // Immagini in WebP: x.jpg -> x.jpg.webp (sorgenti .webp.b64)
-            .replace(/(\.(?:jpe?g|gif|png))(?=["'#?\s<>])/gi,'$1.webp');
- return Buffer.from(stylize(out),'latin1');
+const internalize=(buf,rel)=>{
+ let s=buf.toString('latin1');
+ // immagini WebP prima della risoluzione dei percorsi
+ s=s.replace(/(\.(?:jpe?g|gif|png))(?=["'#?\s<>])/gi,'$1.webp');
+ const dir=path.posix.dirname(rel)==='.'?'':path.posix.dirname(rel);
+ const resolveRef=ref=>{
+   if(!ref||/^(?:#|mailto:|tel:|javascript:|data:)/i.test(ref))return ref;
+   let suffix='';const m=ref.match(/^([^?#]*)([?#].*)?$/);let core=m[1];suffix=m[2]||'';
+   if(!core)return ref;
+   core=core.replace(/\\/g,'/');
+   let target=null;
+   const abs=core.match(/^(?:https?:)?\/\/(?:www\.)?giovis\.com\/(.*)$/i)||core.match(/^file:\/\/\/[^"'\s<>]*?giovis\.com\/(.*)$/i);
+   if(abs)target=abs[1];
+   else if(/^https?:\/\//i.test(core)||core.startsWith('//'))return ref;
+   else if(core.startsWith('/giovis/'))target=core.slice(8);
+   else if(core.startsWith('/percorsi/')||core.startsWith('/media/')||core==='/')return ref;
+   else if(core.startsWith('/'))return ref;
+   else target=path.posix.normalize(path.posix.join(dir,core));
+   if(!target||target==='.'||target.startsWith('../'))return ref;
+   try{target=decodeURIComponent(target)}catch{}
+   if(/\/$/.test(target))target+='default.htm';
+   return cleanUrl(target)+suffix;
+ };
+ s=s.replace(/\b(href|src|action|background|poster)\s*=\s*(["'])([^"']*)\2/gi,(m,a,q,v)=>a+'='+q+resolveRef(v)+q);
+ s=s.replace(/\b(href|src)\s*=\s*([^\s"'>]+)/gi,(m,a,v)=>a+'='+resolveRef(v));
+ // riferimenti .htm in script/testo quotato
+ s=s.replace(/(["'])([^"'\s<>]+\.html?(?:[?#][^"']*)?)\1/gi,(m,q,v)=>q+resolveRef(v)+q);
+ return Buffer.from(stylize(s,rel),'latin1');
 };
-const write=(out,buf)=>{fs.mkdirSync(path.dirname(out),{recursive:true});
- fs.writeFileSync(out,/\.html?$/i.test(out)?internalize(buf):buf);};
+const cleanIndex=()=>{
+ let s=fs.readFileSync('index.html','utf8');
+ const U=`const U=u=>{u=String(u);if(u.startsWith('/'))return u;u=u.replace(/^giovis\\//,'');if(/\\.html?$/i.test(u))return '/percorsi/'+u.split('/').map(x=>{try{x=decodeURIComponent(x)}catch(e){}return x.replace(/\\.html?$/i,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')}).filter(Boolean).join('/')+'/';if(/(^|\/)(maps|trailmaps|QR)\//i.test(u)&&/\.webp$/i.test(u))return '/cartine/'+u.replace(/\.webp$/i,'').split('/').map(x=>x.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')).filter(Boolean).join('/')+'/';return '/media/'+u.split('/').map(encodeURIComponent).join('/')};`;
+ s=s.replace('const $=i=>document.getElementById(i);','const $=i=>document.getElementById(i);\n'+U);
+ s=s.replace(/href="giovis\/\$\{([^}]+)\}"/g,'href="${U($1)}"');
+ s=s.replace(/data-src="giovis\/\$\{([^}]+)\}"/g,'data-src="${U($1)}"');
+ s=s.replace(/"giovis\/"/g,'"/"');
+ s=s.replace(/"giovis\/([^"$]+)"/g,(m,v)=>'"'+cleanUrl(v)+'"');
+ s=s.replace(/"([A-Za-z0-9_\/. -]+\.html?)"/g,(m,v)=>'"'+cleanUrl(v)+'"');
+ s=s.replace(/"((?:capri|libri|maratrail|cine|hpage|pizz)\/[^"]+\.(?:pdf|webp))"/g,'"/media/$1"');
+ s=s.replace(/"((?:maps|QR|trailmaps)\/[^"]+\.pdf)"/g,'"/media/$1"');
+ return s;
+};
+
+const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mapViewer=(rel)=>{
+ const name=path.posix.basename(rel).replace(/\.(gif|jpe?g|png)\.webp$/i,'').replace(/[-_]+/g,' ');
+ const title=/sirenuse/i.test(rel)?'Sentiero delle Sirenuse':name;
+ const media='/media/'+rel.split('/').map(encodeURIComponent).join('/');
+ const sirenuse=/sirenuse/i.test(rel);
+ const gpx=sirenuse?`<a class="btn primary" href="https://de.wikiloc.com/routen-wandern/sentiero-delle-sirenuse-71924600" target="_blank" rel="noopener">Traccia GPX/KML su Wikiloc ↗</a><a class="btn" href="https://www.alltrails.com/it-it/sentiero/italy/campania/sant-agata-sentiero-delle-sirenuse" target="_blank" rel="noopener">Apri in AllTrails ↗</a>`:`<span class="note">Traccia GPX: in preparazione percorso per percorso, solo da tracce verificate (mai inventate dalla cartina).</span>`;
+ return `<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(title)} · Cartina hiking · Sentieri della Penisola</title><meta name="description" content="Cartina hiking ${esc(title)}: zoom, download WebP, GPX e app di navigazione. Fonte Giovanni Visetti.">
+<link rel="canonical" href="https://sentieri-penisola.vercel.app/cartine/${mapSlug(rel)}/">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>body{margin:0;font-family:Inter,system-ui;background:#edf2ec;color:#14261c}header{background:linear-gradient(135deg,#0b2e21,#0f766e);color:#fff;padding:28px 20px}header .in,main{max-width:1180px;margin:auto}h1{font-family:Archivo;font-size:clamp(30px,6vw,56px);line-height:1;margin:8px 0}.kick{color:#a3e635;font-weight:800;letter-spacing:.16em;text-transform:uppercase;font-size:12px}main{padding:20px}.bar{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}.btn{background:#fff;color:#0b2e21;border:1px solid #cbdccf;padding:11px 16px;border-radius:999px;text-decoration:none;font-weight:700;cursor:pointer;font:inherit}.btn.primary{background:#a3e635;border-color:#a3e635}.stage{background:#0b2e21;border-radius:24px;overflow:auto;max-height:78vh;touch-action:pan-x pan-y;box-shadow:0 24px 60px rgba(11,46,33,.22)}.stage img{display:block;width:100%;height:auto;transform-origin:0 0}.panel{background:#fff;border-radius:22px;padding:22px;margin-top:18px;line-height:1.65}.note{color:#5b6f61}footer{padding:0 20px 36px;color:#5b6f61}footer div{max-width:1180px;margin:auto}a{color:#166534}</style></head>
+<body><header><div class="in"><div class="kick">Cartina hiking · zoom e download</div><h1>${esc(title)}</h1><p>Cartina originale di Giovanni Visetti, modernizzata in WebP e consultabile come in un'app outdoor.</p></div></header>
+<main><div class="bar"><button class="btn" id="zin">＋ Zoom</button><button class="btn" id="zout">－</button><button class="btn" id="zfit">Adatta</button><a class="btn primary" href="${media}" download>Scarica cartina WebP</a>${gpx}<button class="btn" id="share">Condividi</button><a class="btn" href="/">← Sentieri</a></div>
+<div class="stage" id="stage"><img id="map" src="${media}" alt="Cartina ${esc(title)}"></div>
+<section class="panel"><h2>Usarla in cammino: app terze o custom</h2><p><b>GPX/KML</b> è il formato universale: si importa in <b>Komoot, AllTrails, Wikiloc, OsmAnd, Gaia GPS, Strava</b> e negli orologi GPS. Dove la traccia verificata esiste, qui sopra trovi il collegamento diretto; la cartina WebP resta il riferimento visivo offline (scaricala prima di partire).</p><p><b>App custom Sentieri</b>: sì, si può fare come PWA/Android leggera sullo stesso archivio (percorsi, cartine offline, GPX, posizione GPS, avvisi), senza duplicare i contenuti. Prima servono le tracce GPX verificate percorso per percorso.</p><p class="note">Fonte cartina: © Giovanni Visetti, archivio Giovis. Controlla sempre condizioni e segnaletica sul posto; emergenze 112.</p></section></main>
+<footer><div>Sentieri della Penisola · un'idea di Michele De Angelis</div></footer>
+<script>let z=1;const img=document.getElementById('map');const set=()=>img.style.width=(z*100)+'%';zin.onclick=()=>{z=Math.min(4,z*1.4);set()};zout.onclick=()=>{z=Math.max(1,z/1.4);set()};zfit.onclick=()=>{z=1;set()};img.ondblclick=()=>{z=z>1?1:2.2;set()};share.onclick=async()=>{const d={title:document.title,url:location.href};if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(location.href);share.textContent='Link copiato'}};</script></body></html>`};
+const write=(rel,buf)=>{
+ if(/\.html?$/i.test(rel)){pageUrls.push(cleanUrl(rel));
+  const out=path.join('dist/percorsi',slugPath(rel),'index.html');
+  fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,internalize(buf,rel));}
+ else{const out=path.join('dist/media',rel); if(isMap(rel)){const v=path.join('dist/cartine',mapSlug(rel),'index.html');fs.mkdirSync(path.dirname(v),{recursive:true});fs.writeFileSync(v,mapViewer(rel));pageUrls.push(cleanUrl(rel));}
+  fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,buf);}};
 const files=walk('giovis-encoded');let n=0;const done=new Set();
 for(const f of files){
  // Vecchie immagini jpg/gif/png: sostituite dalle versioni .webp.b64
@@ -106,10 +171,10 @@ for(const f of files){
  const m=f.match(/^(.*\.b64)\.part(\d+)$/);
  if(m){ if(done.has(m[1]))continue; done.add(m[1]);
   const parts=files.filter(x=>x.startsWith(m[1]+'.part')).sort((a,b)=>+a.split('.part')[1]-+b.split('.part')[1]);
-  const rel=path.relative('giovis-encoded',m[1]).replace(/\.b64$/,'');const out=path.join('dist/giovis',rel);
-  write(out,Buffer.from(parts.map(p=>fs.readFileSync(p,'utf8')).join(''),'base64'));n++;continue;}
- const rel=path.relative('giovis-encoded',f).replace(/\.b64$/,'');const out=path.join('dist/giovis',rel);
- write(out,Buffer.from(fs.readFileSync(f,'utf8'),'base64'));n++;}
+  const rel=path.relative('giovis-encoded',m[1]).replace(/\.b64$/,'');
+  write(rel,Buffer.from(parts.map(p=>fs.readFileSync(p,'utf8')).join(''),'base64'));n++;continue;}
+ const rel=path.relative('giovis-encoded',f).replace(/\.b64$/,'');
+ write(rel,Buffer.from(fs.readFileSync(f,'utf8'),'base64'));n++;}
 let posters=0;
 if(fs.existsSync('posters'))for(const f of walk('posters')){
  if(!/\.b64$/i.test(f))continue;
@@ -117,4 +182,8 @@ if(fs.existsSync('posters'))for(const f of walk('posters')){
  const out=path.join('dist/posters',rel);
  fs.mkdirSync(path.dirname(out),{recursive:true});
  fs.writeFileSync(out,Buffer.from(fs.readFileSync(f,'utf8'),'base64'));posters++;}
-console.log('decoded',n,'posters',posters);
+fs.writeFileSync('dist/index.html',cleanIndex());
+const urls=['/',...[...new Set(pageUrls)].sort()];
+fs.writeFileSync('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.map(u=>'<url><loc>https://sentieri-penisola.vercel.app'+u+'</loc></url>').join('\n')+'\n</urlset>\n');
+fs.writeFileSync('dist/robots.txt','User-agent: *\nAllow: /\nSitemap: https://sentieri-penisola.vercel.app/sitemap.xml\n');
+console.log('decoded',n,'posters',posters,'cleanUrls',urls.length-1);
