@@ -9,55 +9,73 @@ const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?
 // senza riscrivere il testo originale di Giovanni Visetti.
 // Iniezioni solo ASCII/entita': le pagine originali sono windows-1252.
 const HEAD=`<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=Newsreader:ital,opsz@0,6..72;1,6..72&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style id="sp-style">
-:root{--paper:#f4ecd9;--ink:#1d2b23;--sea:#14586b;--rust:#b3402a;--olive:#5c6b35;--line:#d8c9a3;--card:#fbf6e9}
+:root{--bg:#edf2ec;--ink:#14261c;--forest:#0b2e21;--pine:#166534;--teal:#0f766e;--lime:#a3e635;--orange:#f97316;--line:#dbe5da;--card:#ffffff;--muted:#5b6f61}
 *{box-sizing:border-box}
-html{background:var(--paper)!important}
-body{margin:0!important;background:var(--paper)!important;color:var(--ink)!important;font-family:Newsreader,Georgia,serif!important;font-size:18px!important;line-height:1.6!important}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.35;background:repeating-radial-gradient(circle at 85% -10%,transparent 0 46px,#c9b98a55 47px 48px),repeating-radial-gradient(circle at -10% 60%,transparent 0 60px,#c9b98a44 61px 62px)}
-.sp-top{position:sticky;top:0;z-index:99;background:#f4ecd9ee!important;font-family:"Space Grotesk",sans-serif!important;backdrop-filter:blur(6px);border-bottom:2px solid var(--ink);font-family:"Space Grotesk",sans-serif;font-size:14px}
-.sp-top-in{max-width:1180px;margin:auto;padding:10px 20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
-.sp-top b{font-family:Fraunces,serif;font-size:19px}
-.sp-top a{color:var(--ink)!important;text-decoration:none;font-weight:700}
-.sp-top a:hover{color:var(--rust)!important}
-.sp-top .sp-back{margin-left:auto;color:#fff!important;background:var(--sea)!important;padding:8px 14px}
-.sp-top .sp-back:hover{background:var(--rust)!important;color:#fff!important}
-.sp-wrap{max-width:980px;margin:auto;padding:34px 20px 20px;position:relative;z-index:1}
-.sp-head{border-bottom:3px double var(--ink);padding-bottom:20px;margin-bottom:28px}
-.sp-kicker{font-family:"Space Grotesk",sans-serif!important;color:var(--rust)!important;letter-spacing:.22em!important;text-transform:uppercase;font-size:12px!important;font-weight:700}
-.sp-head h1{font-family:Fraunces,serif;font-weight:900;font-size:clamp(34px,6vw,62px);line-height:1.02;margin:10px 0;color:var(--ink)}
-.sp-credit{font-style:italic;opacity:.85;margin:0}
-.sp-foot{max-width:980px;margin:50px auto 0;padding:26px 20px 56px;border-top:3px double var(--ink);font-size:16px;position:relative;z-index:1}
-.sp-foot a{color:var(--sea)!important;font-weight:700}
-body.sp-embedded .sp-top,body.sp-embedded .sp-foot{display:none}
-body.sp-embedded .sp-wrap{padding-top:18px}
-/* neutralizza la veste FrontPage originale, testo e foto intatti */
+html{background:var(--bg)!important;scroll-behavior:smooth}
+body{margin:0!important;background:var(--bg)!important;color:var(--ink)!important;font-family:Inter,system-ui,sans-serif!important;font-size:17px!important;line-height:1.65!important}
+.sp-progress{position:fixed;top:0;left:0;height:4px;width:0;background:linear-gradient(90deg,var(--lime),var(--orange));z-index:200}
+.sp-top{position:sticky;top:0;z-index:99;background:rgba(11,46,33,.94)!important;backdrop-filter:blur(10px);font-family:Archivo,sans-serif!important;font-size:14px;box-shadow:0 8px 30px rgba(11,46,33,.25)}
+.sp-top-in{max-width:1180px;margin:auto;padding:12px 20px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sp-logo{display:flex;align-items:center;gap:10px;color:#fff!important;text-decoration:none;margin-right:14px}
+.sp-logo svg{width:34px;height:34px;flex:none}
+.sp-logo b{font-size:17px;letter-spacing:-.02em;line-height:1.05}
+.sp-logo small{display:block;font-family:Inter,sans-serif;font-weight:600;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--lime)}
+.sp-top a.sp-nav{color:#dcefe2!important;text-decoration:none;font-weight:600;padding:8px 13px;border-radius:999px}
+.sp-top a.sp-nav:hover{background:rgba(255,255,255,.12);color:#fff!important}
+.sp-top .sp-back{margin-left:auto;color:var(--forest)!important;background:var(--lime)!important;padding:9px 16px;border-radius:999px;text-decoration:none;font-weight:800}
+.sp-top .sp-back:hover{background:var(--orange)!important;color:#fff!important}
+.sp-hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#0b2e21 0%,#14532d 55%,#0f766e 100%);color:#fff}
+.sp-hero:before{content:"";position:absolute;inset:-40% -10% auto auto;width:640px;height:640px;opacity:.5;background:repeating-radial-gradient(circle,transparent 0 34px,rgba(163,230,53,.16) 35px 36px)}
+.sp-hero-in{max-width:980px;margin:auto;padding:54px 20px 92px;position:relative;z-index:1}
+.sp-kicker{display:inline-flex;align-items:center;gap:8px;background:rgba(163,230,53,.16);border:1px solid rgba(163,230,53,.55);color:#d9f99d!important;font-family:Archivo,sans-serif!important;letter-spacing:.16em!important;text-transform:uppercase;font-size:11px!important;font-weight:800;padding:7px 13px;border-radius:999px}
+.sp-kicker:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--lime)}
+.sp-hero h1{font-family:Archivo,sans-serif;font-weight:900;font-size:clamp(38px,7vw,68px);line-height:.98;letter-spacing:-.03em;margin:18px 0 14px;color:#fff;max-width:12em}
+.sp-credit{color:#cfe8d6;margin:0;font-size:16px;max-width:42em}
+.sp-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px;font-family:Archivo,sans-serif;font-size:12px;font-weight:700}
+.sp-chips span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);padding:7px 12px;border-radius:999px}
+.sp-mountains{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:64px;display:block}
+.sp-wrap{max-width:980px;margin:-52px auto 0;padding:0 20px;position:relative;z-index:2}
+.sp-card{background:var(--card);border-radius:26px;box-shadow:0 24px 60px rgba(11,46,33,.18);padding:36px 40px;overflow:hidden}
+.sp-foot{max-width:980px;margin:44px auto 0;padding:0 20px 54px;font-size:15px;color:var(--muted)}
+.sp-foot-in{background:var(--forest);color:#dcefe2;border-radius:26px;padding:30px 34px}
+.sp-foot b{color:#fff;font-family:Archivo,sans-serif}
+.sp-foot a{color:var(--lime)!important;font-weight:700;text-decoration:none}
+.sp-up{position:fixed;right:18px;bottom:18px;z-index:99;width:48px;height:48px;border-radius:50%;background:var(--forest);color:var(--lime);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:20px;box-shadow:0 12px 30px rgba(11,46,33,.35)}
+body.sp-embedded .sp-top,body.sp-embedded .sp-foot,body.sp-embedded .sp-up{display:none}
+body.sp-embedded .sp-hero-in{padding:30px 20px 76px}
+body.sp-embedded .sp-hero h1{font-size:clamp(30px,6vw,46px)}
 [class*="auto-style"],[bgcolor],table,td,th,tr,tbody,div,span,font,p,li,ul,ol,blockquote,center{
  background-color:transparent!important;color:inherit!important;
  font-family:inherit!important;font-size:inherit!important;letter-spacing:normal!important}
-table{width:100%!important;max-width:100%!important;height:auto!important;border-collapse:collapse!important;margin-left:auto!important;margin-right:auto!important}
-td,th{width:auto!important;height:auto!important;vertical-align:top;border-color:var(--line)!important;padding:6px 8px}
-img{max-width:100%!important;height:auto!important;border:1px solid var(--line)}
-iframe,embed,object,video{max-width:100%!important}
-a{color:var(--sea)!important;text-decoration-color:var(--rust);text-underline-offset:3px}
-a:hover{color:var(--rust)!important}
-h1,h2,h3,h4{font-family:Fraunces,serif!important;color:var(--ink)!important;line-height:1.12}
-hr{border:0;border-top:2px solid var(--ink);margin:26px 0}
-pre{overflow-x:auto;white-space:pre-wrap;font-size:14px}
-::selection{background:var(--rust);color:#fff}
+table{width:100%!important;max-width:100%!important;height:auto!important;border-collapse:separate!important;border-spacing:0;margin-left:auto!important;margin-right:auto!important}
+td,th{width:auto!important;height:auto!important;vertical-align:top;border-color:var(--line)!important;padding:8px 10px}
+img{max-width:100%!important;height:auto!important;border-radius:16px;box-shadow:0 10px 28px rgba(11,46,33,.16)}
+img[src*="shinystat"],img[src*="HOME07"],img[src*="med200x60"]{display:none!important}
+iframe,embed,object,video{max-width:100%!important;border-radius:16px}
+a{color:var(--pine)!important;font-weight:600;text-decoration-color:var(--orange);text-decoration-thickness:2px;text-underline-offset:3px}
+a:hover{color:var(--orange)!important}
+h1,h2,h3,h4{font-family:Archivo,sans-serif!important;color:var(--forest)!important;line-height:1.12;letter-spacing:-.02em}
+hr{border:0;border-top:2px solid var(--line);margin:28px 0}
+pre{overflow-x:auto;white-space:pre-wrap;font-size:14px;background:#f2f6f1;border-radius:14px;padding:16px}
+::selection{background:var(--lime);color:var(--forest)}
 @media(max-width:700px){
- body{font-size:17px!important}
- .sp-wrap{padding:22px 16px 10px}
+ body{font-size:16px!important}
+ .sp-hero-in{padding:38px 18px 84px}
+ .sp-wrap{padding:0 12px}
+ .sp-card{padding:24px 18px;border-radius:20px}
  table,tbody,tr,td,th{display:block!important;width:100%!important}
  td,th{padding:4px 0}
- .sp-top-in{gap:10px}.sp-top .sp-hide{display:none}
+ .sp-top-in{gap:4px;padding:10px 14px}.sp-top .sp-hide{display:none}
+ .sp-logo b{font-size:15px}
 }
 </style>`;
-const TOP=`<div class="sp-top"><div class="sp-top-in"><a href="/"><b>Sentieri della Penisola</b></a><a class="sp-hide" href="/#sentieri">Sentieri</a><a class="sp-hide" href="/#cartine">Cartine</a><a class="sp-hide" href="/#archivio">Archivio</a><a class="sp-hide" href="/#eventi">Eventi</a><a class="sp-back" href="/">&larr; Torna al sito</a></div></div>
-<main class="sp-wrap"><div class="sp-head"><div class="sp-kicker">Archivio Giovis &middot; descrizione originale</div><h1 id="sp-title"></h1><p class="sp-credit">Testo originale di Giovanni Visetti, caricato dentro questo sito.</p></div>`;
-const FOOT=`</main><footer class="sp-foot"><p><b>Sentieri della Penisola</b> &middot; l'archivio Giovis, riordinato.<br>Informazioni, descrizioni, cartine e foto: &copy; Giovanni Visetti. Un'idea di Michele De Angelis &middot; <a href="https://mdeangelis.me">mdeangelis.me</a></p><p><a href="/">&larr; Torna a Sentieri della Penisola</a></p></footer>
-<script>(function(){var t=(document.title||"").trim();var h=document.getElementById("sp-title");if(h)h.textContent=t||"Descrizione originale";if(window.self!==window.top)document.body.classList.add("sp-embedded");})();</script>`;
+const TOP=`<div class="sp-progress" id="sp-progress"></div><div class="sp-top"><div class="sp-top-in"><a class="sp-logo" href="/"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#a3e635"/><path d="M8 34 L20 14 L27 25 L31 19 L41 34 Z" fill="#0b2e21"/><circle cx="34" cy="13" r="4" fill="#f97316"/></svg><span><b>Sentieri della Penisola</b><small>Hiking &middot; Percorsi &middot; Camminate</small></span></a><a class="sp-nav sp-hide" href="/#sentieri">Sentieri</a><a class="sp-nav sp-hide" href="/#cartine">Cartine</a><a class="sp-nav sp-hide" href="/#archivio">Archivio</a><a class="sp-nav sp-hide" href="/#eventi">Eventi</a><a class="sp-back" href="/">&larr; Torna al sito</a></div></div>
+<header class="sp-hero"><div class="sp-hero-in"><div class="sp-kicker">Percorso &middot; descrizione originale</div><h1 id="sp-title"></h1><p class="sp-credit">Testo originale di Giovanni Visetti, caricato dentro questo sito: percorso, foto e cartine come li ha descritti lui.</p><div class="sp-chips"><span>&#9968; Archivio Giovis</span><span>Testo integrale</span><span>Penisola Sorrentina &amp; dintorni</span></div></div><svg class="sp-mountains" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 80 L180 34 L320 62 L520 12 L700 54 L900 20 L1100 60 L1280 28 L1440 58 L1440 80 Z" fill="#edf2ec"/></svg></header>
+<main class="sp-wrap"><article class="sp-card">`;
+const FOOT=`</article></main><footer class="sp-foot"><div class="sp-foot-in"><p><b>Sentieri della Penisola</b> &middot; hiking, percorsi e camminate tra Sorrento, Costiera Amalfitana, Monti Lattari e Capri.<br>Informazioni, descrizioni, cartine e foto: &copy; Giovanni Visetti. Un'idea di Michele De Angelis &middot; <a href="https://mdeangelis.me">mdeangelis.me</a></p><p><a href="/">&larr; Torna a Sentieri della Penisola</a></p></div></footer><a class="sp-up" href="#" aria-label="Torna su">&uarr;</a>
+<script>(function(){var t=(document.title||"").trim();var h=document.getElementById("sp-title");if(h)h.textContent=t||"Descrizione originale";if(window.self!==window.top)document.body.classList.add("sp-embedded");document.querySelectorAll("img").forEach(function(i){i.loading="lazy"});var bar=document.getElementById("sp-progress");addEventListener("scroll",function(){var d=document.documentElement;var m=d.scrollHeight-d.clientHeight;bar.style.width=(m>0?(d.scrollTop/m*100):0)+"%"});})();</script>`;
 const stylize=s=>{
  if(/id="sp-style"/.test(s))return s;
  if(/<frameset/i.test(s))return s;
