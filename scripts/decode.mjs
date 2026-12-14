@@ -99,6 +99,21 @@ const stylize=(s,rel)=>{
 };
 const internalize=(buf,rel)=>{
  let s=buf.toString('latin1');
+ // Tracker ereditati da giovis.com: il beacon Cloudflare posta a
+ // /cdn-cgi/rum su questo dominio (404 su Vercel), ShinyStat e' il
+ // contatore del vecchio sito. Vanno tolti, non sono contenuti.
+ s=s.replace(/<script[^>]*cloudflareinsights[^>]*>[\s\S]*?<\/script>/gi,'');
+ s=s.replace(/<script[^>]*shinystat[^>]*>[\s\S]*?<\/script>/gi,'');
+ s=s.replace(/<noscript>(?:(?!<\/noscript>)[\s\S])*?shinystat(?:(?!<\/noscript>)[\s\S])*?<\/noscript>/gi,'');
+ s=s.replace(/<a[^>]*shinystat[^>]*>\s*<img[^>]*shinystat[^>]*>\s*<\/a>/gi,'');
+ s=s.replace(/<img[^>]*shinystat[^>]*>/gi,'');
+ // Email offuscate Cloudflare (/cdn-cgi/l/email-protection + script
+ // email-decode): senza Cloudflare sono link rotti. Decodifica XOR
+ // (primo byte = chiave) e ripristina veri mailto.
+ const cfMail=hex=>{const k=parseInt(hex.slice(0,2),16);let o='';for(let i=2;i<hex.length;i+=2)o+=String.fromCharCode(parseInt(hex.slice(i,i+2),16)^k);return o};
+ s=s.replace(/<script[^>]*cdn-cgi[^>]*>[\s\S]*?<\/script>/gi,'');
+ s=s.replace(/<a[^>]*href=["']\/cdn-cgi\/l\/email-protection#([0-9a-f]+)["'][^>]*>([\s\S]*?)<\/a>/gi,(m,hex,inner)=>{const e=cfMail(hex);const t=/__cf_email__|email.{0,10}protected/i.test(inner)?e:inner;return '<a href="mailto:'+e+'">'+t+'</a>'});
+ s=s.replace(/<span[^>]*data-cfemail=["']([0-9a-f]+)["'][^>]*>[\s\S]*?<\/span>/gi,(m,hex)=>cfMail(hex));
  // immagini WebP prima della risoluzione dei percorsi
  s=s.replace(/(\.(?:jpe?g|gif|png))(?=["'#?\s<>])/gi,'$1.webp');
  const dir=path.posix.dirname(rel)==='.'?'':path.posix.dirname(rel);
