@@ -39,7 +39,12 @@ body{margin:0!important;background:var(--bg)!important;color:var(--ink)!importan
 .sp-hero-in{max-width:980px;margin:auto;padding:54px 20px 92px;position:relative;z-index:1}
 .sp-kicker{display:inline-flex;align-items:center;gap:8px;background:rgba(163,230,53,.16);border:1px solid rgba(163,230,53,.55);color:#d9f99d!important;font-family:Archivo,sans-serif!important;letter-spacing:.16em!important;text-transform:uppercase;font-size:11px!important;font-weight:800;padding:7px 13px;border-radius:999px}
 .sp-kicker:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--lime)}
-.sp-hero h1{font-family:Archivo,sans-serif;font-weight:900;font-size:clamp(38px,7vw,68px);line-height:.98;letter-spacing:-.03em;margin:18px 0 14px;color:#fff;max-width:12em}
+.sp-hero h1{font-family:Archivo,sans-serif;font-weight:900;font-size:clamp(38px,7vw,68px);line-height:.98;letter-spacing:-.03em;margin:18px 0 14px;color:#fff!important;max-width:12em}
+.sp-hero,.sp-hero p,.sp-hero span,.sp-hero b{color:#fff!important}
+.sp-hero .sp-credit{color:#e6f4ea!important}
+.sp-hero .sp-route{color:#d9f99d!important}
+.sp-hero .sp-kicker{color:#d9f99d!important}
+.sp-hero .sp-stat small{color:var(--lime)!important}
 .sp-credit{color:#cfe8d6;margin:0;font-size:16px;max-width:42em}
 .sp-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px;font-family:Archivo,sans-serif;font-size:12px;font-weight:700}
 .sp-chips span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);padding:7px 12px;border-radius:999px}
