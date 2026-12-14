@@ -109,7 +109,7 @@ const catalog=media.map(m=>{
   const mara=maraOf(m);return{file:m,titolo,...(mara?{titoloEn:mara.titleEn,descrizione:mara.desc,descrizioneEn:mara.descEn,pagine:mara.pages}:{}),tipo,area,luogo,formato:/\.pdf$/i.test(m)?'PDF':'WebP',
     anno:(m.match(/20\d\d/)||[''])[0],url:urlOf(m),
     pagina:refs.length?'/percorsi/'+slugPath(refs[0])+'/':'',
-    inCartine:/^(Cartina|PDF — cartina|Profilo)/.test(tipo)&&area!==ES&&area!==NG,
+    inCartine:!dup&&/^(Cartina|PDF — cartina|Profilo)/.test(tipo)&&area!==ES&&area!==NG, // duplicati (stesso PDF in capri/ e maratrail/maps/) fuori dall'elenco
     ...(dup?{duplicatoDi:dup}:{})};
 });
 fs.mkdirSync('data',{recursive:true});

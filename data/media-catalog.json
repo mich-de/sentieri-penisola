@@ -1188,7 +1188,7 @@
   "anno": "2018",
   "url": "/cartine/maps/tolomeo2018-jpg/",
   "pagina": "/percorsi/egiovis/",
-  "inCartine": true,
+  "inCartine": false,
   "duplicatoDi": "maps/Tolomeo2018.gif.webp"
  },
  {
@@ -1333,7 +1333,7 @@
   "anno": "",
   "url": "/cartine/maps/pinetasc-jpg/",
   "pagina": "/percorsi/cartine/",
-  "inCartine": true,
+  "inCartine": false,
   "duplicatoDi": "maps/pineta6marzo.jpg.webp"
  },
  {
@@ -1674,7 +1674,7 @@
   "anno": "",
   "url": "/cartine/capri-arco-naturale/",
   "pagina": "",
-  "inCartine": true,
+  "inCartine": false,
   "duplicatoDi": "capri/CapriE.pdf"
  },
  {
@@ -1691,7 +1691,7 @@
   "anno": "",
   "url": "/cartine/capri-marina-grande-monte-solaro/",
   "pagina": "",
-  "inCartine": true,
+  "inCartine": false,
   "duplicatoDi": "capri/CapriM.pdf"
  },
  {
@@ -1708,7 +1708,7 @@
   "anno": "",
   "url": "/cartine/capri-solaro-guardia-anacapri/",
   "pagina": "",
-  "inCartine": true,
+  "inCartine": false,
   "duplicatoDi": "capri/CapriW.pdf"
  },
  {
@@ -1725,7 +1725,7 @@
   "anno": "",
   "url": "/cartine/monte-vico-alvano-monte-comune/",
   "pagina": "",
-  "inCartine": true,
+  "inCartine": false,
   "duplicatoDi": "maps/ComAlv.pdf"
  },
  {
@@ -1742,7 +1742,7 @@
   "anno": "",
   "url": "/cartine/santa-maria-del-castello-forestale-conocchia-vagnulo/",
   "pagina": "",
-  "inCartine": true,
+  "inCartine": false,
   "duplicatoDi": "maps/SMCfrana.pdf"
  },
  {
@@ -1759,7 +1759,7 @@
   "anno": "",
   "url": "/cartine/monte-comune-santa-maria-del-castello-positano/",
   "pagina": "",
-  "inCartine": true,
+  "inCartine": false,
   "duplicatoDi": "maps/SMComune.pdf"
  },
  {
@@ -1929,7 +1929,7 @@
   "anno": "",
   "url": "/media/pinetasc.gif.webp",
   "pagina": "/percorsi/egiovis/",
-  "inCartine": true,
+  "inCartine": false,
   "duplicatoDi": "maps/pineta6marzo.jpg.webp"
  },
  {
