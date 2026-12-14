@@ -268,8 +268,29 @@ const internalize=(buf,rel)=>{
  s=s.replace(/\b(href|src)\s*=\s*([^\s"'>]+)/gi,(m,a,v)=>a+'='+resolveRef(v));
  // riferimenti .htm in script/testo quotato
  s=s.replace(/(["'])([^"'\s<>]+\.html?(?:[?#][^"']*)?)\1/gi,(m,q,v)=>q+resolveRef(v)+q);
+ // Niente 404 interni: immagini/link verso file non presenti
+ // nell'archivio recuperato (es. epub/mobi/video mai scaricati,
+ // banner del vecchio sito) vengono rimossi/scollegati in build,
+ // il testo resta. Appena il file viene aggiunto a giovis-encoded
+ // il riferimento torna automaticamente.
+ const ok=existingUrls();
+ const dead=u=>{u=u.split(/[?#]/)[0];if(!/^\/(media|percorsi|cartine|posters)\//.test(u))return false;
+  try{u=decodeURIComponent(u)}catch{} return !ok.has(u)&&!ok.has(u.replace(/\/?$/,'/'));};
+ s=s.replace(/<img[^>]*\bsrc="([^"]*)"[^>]*>/gi,(m,src)=>dead(src)?'':m);
+ s=s.replace(/<link[^>]*\bhref="([^"]*)"[^>]*>/gi,(m,src)=>dead(src)?'':m);
+ s=s.replace(/<script[^>]*\bsrc="([^"]*)"[^>]*>[\s\S]*?<\/script>/gi,(m,src)=>dead(src)?'':m);
+ s=s.replace(/<a\s[^>]*href="([^"]*)"[^>]*>/gi,(m,href)=>dead(href)?'<a>':m);
  return Buffer.from(stylize(s,rel),'latin1');
 };
+let _urls=null;
+const existingUrls=()=>{if(_urls)return _urls;_urls=new Set(['/']);
+ for(const f of walk('giovis-encoded')){
+  if(/\.(?:jpe?g|gif|png)\.b64$/i.test(f))continue;
+  const rel=path.relative('giovis-encoded',f).replace(/\.b64(\.part\d+)?$/,'');
+  _urls.add(cleanUrl(rel));_urls.add('/media/'+rel);}
+ if(fs.existsSync('posters'))for(const f of walk('posters'))
+  _urls.add('/posters/'+path.relative('posters',f).replace(/\.b64$/,''));
+ return _urls;};
 const cleanIndex=()=>{
  let s=fs.readFileSync('index.html','utf8');
  const U=`const U=u=>{u=String(u);if(u.startsWith('/'))return u;if(u.startsWith('giovis/'))u=u.slice(7);const low=u.toLowerCase(),slug=x=>{try{x=decodeURIComponent(x)}catch(e){}return x.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')};if(low.endsWith('.htm')||low.endsWith('.html'))return '/percorsi/'+u.split('/').map(x=>slug(x.replace(/[.](html?)$/i,''))).filter(Boolean).join('/')+'/';if((low.startsWith('maps/')||low.startsWith('trailmaps/')||low.startsWith('qr/'))&&low.endsWith('.webp'))return '/cartine/'+u.slice(0,-5).split('/').map(slug).filter(Boolean).join('/')+'/';return '/media/'+u.split('/').map(encodeURIComponent).join('/')};`;
