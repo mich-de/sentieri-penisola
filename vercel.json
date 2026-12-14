@@ -1,1 +1,439 @@
-{"buildCommand":"npm run build","outputDirectory":"dist","redirects":[{"destination":"https://sentieri-penisola.vercel.app/:path*","has":[{"type":"host","value":"sentieri-penisola-git.vercel.app"}],"permanent":true,"source":"/:path*"}]}
+{
+ "buildCommand": "npm run build",
+ "outputDirectory": "dist",
+ "cleanUrls": true,
+ "trailingSlash": true,
+ "redirects": [
+  {
+   "source": "/:path*",
+   "has": [
+    {
+     "type": "host",
+     "value": "sentieri-penisola-git.vercel.app"
+    }
+   ],
+   "destination": "https://sentieri-penisola.vercel.app/:path*",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/BorraPizz.htm",
+   "destination": "/percorsi/borrapizz/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/Escher.htm",
+   "destination": "/percorsi/escher/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/Ehikes.htm",
+   "destination": "/percorsi/ehikes/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/Ecart.htm",
+   "destination": "/percorsi/ecart/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/Egiovis.htm",
+   "destination": "/percorsi/egiovis/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/Eguide.htm",
+   "destination": "/percorsi/eguide/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/Eserendipity.htm",
+   "destination": "/percorsi/eserendipity/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/NPTmap.htm",
+   "destination": "/percorsi/nptmap/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/NPT.htm",
+   "destination": "/percorsi/npt/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/SMCpos.htm",
+   "destination": "/percorsi/smcpos/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/mapsQR8codes.htm",
+   "destination": "/percorsi/mapsqr8codes/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/ML/gesu.htm",
+   "destination": "/percorsi/ml/gesu/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/ML/oldMLit.htm",
+   "destination": "/percorsi/ml/oldmlit/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/ML/proverbi.htm",
+   "destination": "/percorsi/ml/proverbi/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/ML/prevole.htm",
+   "destination": "/percorsi/ml/prevole/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/ML/pagliarelle.htm",
+   "destination": "/percorsi/ml/pagliarelle/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/Teide/CanadasTeide.htm",
+   "destination": "/percorsi/teide/canadasteide/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/cinepag/2022film%20351-370.htm",
+   "destination": "/percorsi/cinepag/2022film-351-370/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/cinepag/2022film%20301-350.htm",
+   "destination": "/percorsi/cinepag/2022film-301-350/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/cinepag/2022film%20251-300.htm",
+   "destination": "/percorsi/cinepag/2022film-251-300/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/cinepag/2022film%20201-250.htm",
+   "destination": "/percorsi/cinepag/2022film-201-250/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/cinepag/2023film%201-50.htm",
+   "destination": "/percorsi/cinepag/2023film-1-50/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/libri/Barracca2018.htm",
+   "destination": "/percorsi/libri/barracca2018/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/maratrail/MTeTREK.htm",
+   "destination": "/percorsi/maratrail/mtetrek/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/maratrail/hpageMT.htm",
+   "destination": "/percorsi/maratrail/hpagemt/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/maratrail/TREK2020/20TREK.htm",
+   "destination": "/percorsi/maratrail/trek2020/20trek/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/maratrail/maratrail/MTFaiAma11.htm",
+   "destination": "/percorsi/maratrail/maratrail/mtfaiama11/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/maratrail/maratrail/MTT13.htm",
+   "destination": "/percorsi/maratrail/maratrail/mtt13/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/maratrail/maratrail/MTT13bis.htm",
+   "destination": "/percorsi/maratrail/maratrail/mtt13bis/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/maratrail/maratrail/MTT14.htm",
+   "destination": "/percorsi/maratrail/maratrail/mtt14/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/maratrail/maratrail/MTagerola12.htm",
+   "destination": "/percorsi/maratrail/maratrail/mtagerola12/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/maratrail/maratrail/MTetna.htm",
+   "destination": "/percorsi/maratrail/maratrail/mtetna/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/maratrail/maratrail/MTpog2011.htm",
+   "destination": "/percorsi/maratrail/maratrail/mtpog2011/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/maratrail/maratrail/MTpog2013.htm",
+   "destination": "/percorsi/maratrail/maratrail/mtpog2013/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/maratrail/maratrail/MTpog-cerr.htm",
+   "destination": "/percorsi/maratrail/maratrail/mtpog-cerr/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/maratrail/maratrail/MTlubrense.htm",
+   "destination": "/percorsi/maratrail/maratrail/mtlubrense/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/maratrail/maratrail/MTpog2012.htm",
+   "destination": "/percorsi/maratrail/maratrail/mtpog2012/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/maratrail/maratrail/MTsimbruini.htm",
+   "destination": "/percorsi/maratrail/maratrail/mtsimbruini/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/maratrail/maratrail/mzMTfaito.htm",
+   "destination": "/percorsi/maratrail/maratrail/mzmtfaito/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/maratrail/maratrail/mzMTfaito11.htm",
+   "destination": "/percorsi/maratrail/maratrail/mzmtfaito11/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/travels/15-16Puerto.htm",
+   "destination": "/percorsi/travels/15-16puerto/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/travels/15Eolie.htm",
+   "destination": "/percorsi/travels/15eolie/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/travels/18Istanbul.htm",
+   "destination": "/percorsi/travels/18istanbul/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/travels/15Menorca.htm",
+   "destination": "/percorsi/travels/15menorca/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/travels/16-17Tener.htm",
+   "destination": "/percorsi/travels/16-17tener/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/travels/16Portugal.htm",
+   "destination": "/percorsi/travels/16portugal/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/travels/16Amsterdam.htm",
+   "destination": "/percorsi/travels/16amsterdam/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/travels/15Puertott.htm",
+   "destination": "/percorsi/travels/15puertott/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/travels/17CDMX.htm",
+   "destination": "/percorsi/travels/17cdmx/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/travels/16USA.htm",
+   "destination": "/percorsi/travels/16usa/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/travels/17Portugal.htm",
+   "destination": "/percorsi/travels/17portugal/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/travels/18-19Tener.htm",
+   "destination": "/percorsi/travels/18-19tener/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/travels/16Menorca.htm",
+   "destination": "/percorsi/travels/16menorca/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/travels/17-18Tener.htm",
+   "destination": "/percorsi/travels/17-18tener/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/travels/16Mexico.htm",
+   "destination": "/percorsi/travels/16mexico/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/travels/20Portugal.htm",
+   "destination": "/percorsi/travels/20portugal/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/travels/21Lisboa.htm",
+   "destination": "/percorsi/travels/21lisboa/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/travels/Sicily11oct.htm",
+   "destination": "/percorsi/travels/sicily11oct/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/travels/TeideTenerife.htm",
+   "destination": "/percorsi/travels/teidetenerife/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/travels/TeideTenerifeW.htm",
+   "destination": "/percorsi/travels/teidetenerifew/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/travels/Puerto15.htm",
+   "destination": "/percorsi/travels/puerto15/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/travels/TeideTenerifeE.htm",
+   "destination": "/percorsi/travels/teidetenerifee/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/travels/07Hawaii/19Hawaii.htm",
+   "destination": "/percorsi/travels/07hawaii/19hawaii/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/travels/07Hawaii/17Hawaii.htm",
+   "destination": "/percorsi/travels/07hawaii/17hawaii/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/travels/07Hawaii/hawaii.htm",
+   "destination": "/percorsi/travels/07hawaii/hawaii/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/travels/09-10portugal/10Pwinter.htm",
+   "destination": "/percorsi/travels/09-10portugal/10pwinter/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/travels/10nz/NZ.htm",
+   "destination": "/percorsi/travels/10nz/nz/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/travels/10settPortEsp/EPsett10.htm",
+   "destination": "/percorsi/travels/10settportesp/epsett10/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/travels/11-12port/Pwinter11-12.htm",
+   "destination": "/percorsi/travels/11-12port/pwinter11-12/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/travels/11-12port/oriPortEsp.htm",
+   "destination": "/percorsi/travels/11-12port/oriportesp/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/travels/12hrslo/12HRSLO.htm",
+   "destination": "/percorsi/travels/12hrslo/12hrslo/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/travels/13Cyprus/cyprusN.htm",
+   "destination": "/percorsi/travels/13cyprus/cyprusn/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/travels/13Thailand/thailand.htm",
+   "destination": "/percorsi/travels/13thailand/thailand/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/travels/13Thailand/thailand14.htm",
+   "destination": "/percorsi/travels/13thailand/thailand14/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/travels/14Tenerife/tener.htm",
+   "destination": "/percorsi/travels/14tenerife/tener/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/travels/14oriEP/14Menorca.htm",
+   "destination": "/percorsi/travels/14oriep/14menorca/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/travels/14oriEP/14oriiberico.htm",
+   "destination": "/percorsi/travels/14oriep/14oriiberico/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/travels/14oriEP/14Mallorca.htm",
+   "destination": "/percorsi/travels/14oriep/14mallorca/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/travels/19-20Puerto.htm/Tata.htm",
+   "destination": "/percorsi/travels/19-20puerto/tata/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/travels/19-20Puerto.htm/19-20Tener.htm",
+   "destination": "/percorsi/travels/19-20puerto/19-20tener/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/:path(.*)\\.htm",
+   "destination": "/percorsi/:path/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/:path(.*)\\.html",
+   "destination": "/percorsi/:path/",
+   "permanent": true
+  },
+  {
+   "source": "/giovis/:path*",
+   "destination": "/media/:path*",
+   "permanent": true
+  },
+  {
+   "source": "/index.html",
+   "destination": "/",
+   "permanent": true
+  }
+ ]
+}
