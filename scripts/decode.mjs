@@ -92,13 +92,17 @@ const internalize=buf=>{
  const s=buf.toString('latin1');
  const out=s.replace(/https?:\/\/(?:www\.)?giovis\.com\//g,'/giovis/')
             .replace(/https?:\/\/(?:www\.)?giovis\.com(?=["'\s<>])/g,'/giovis/')
-            .replace(/file:\/\/\/[^"'\s<>]*?giovis\.com\//g,'/giovis/');
+            .replace(/file:\/\/\/[^"'\s<>]*?giovis\.com\//g,'/giovis/')
+            // Immagini in WebP: x.jpg -> x.jpg.webp (sorgenti .webp.b64)
+            .replace(/(\.(?:jpe?g|gif|png))(?=["'#?\s<>])/gi,'$1.webp');
  return Buffer.from(stylize(out),'latin1');
 };
 const write=(out,buf)=>{fs.mkdirSync(path.dirname(out),{recursive:true});
  fs.writeFileSync(out,/\.html?$/i.test(out)?internalize(buf):buf);};
 const files=walk('giovis-encoded');let n=0;const done=new Set();
 for(const f of files){
+ // Vecchie immagini jpg/gif/png: sostituite dalle versioni .webp.b64
+ if(/\.(?:jpe?g|gif|png)\.b64$/i.test(f))continue;
  const m=f.match(/^(.*\.b64)\.part(\d+)$/);
  if(m){ if(done.has(m[1]))continue; done.add(m[1]);
   const parts=files.filter(x=>x.startsWith(m[1]+'.part')).sort((a,b)=>+a.split('.part')[1]-+b.split('.part')[1]);
@@ -106,4 +110,11 @@ for(const f of files){
   write(out,Buffer.from(parts.map(p=>fs.readFileSync(p,'utf8')).join(''),'base64'));n++;continue;}
  const rel=path.relative('giovis-encoded',f).replace(/\.b64$/,'');const out=path.join('dist/giovis',rel);
  write(out,Buffer.from(fs.readFileSync(f,'utf8'),'base64'));n++;}
-console.log('decoded',n);
+let posters=0;
+if(fs.existsSync('posters'))for(const f of walk('posters')){
+ if(!/\.b64$/i.test(f))continue;
+ const rel=path.relative('posters',f).replace(/\.b64$/,'');
+ const out=path.join('dist/posters',rel);
+ fs.mkdirSync(path.dirname(out),{recursive:true});
+ fs.writeFileSync(out,Buffer.from(fs.readFileSync(f,'utf8'),'base64'));posters++;}
+console.log('decoded',n,'posters',posters);
