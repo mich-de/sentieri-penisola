@@ -5,7 +5,9 @@ fs.rmSync('dist',{recursive:true,force:true});fs.mkdirSync('dist/percorsi',{recu
 // I vecchi URL /giovis/*.htm redirigono (vercel.json).
 const slugSeg=x=>{try{x=decodeURIComponent(x)}catch{}return x.replace(/\.html?$/i,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')};
 const slugPath=rel=>rel.split('/').map(slugSeg).filter(Boolean).join('/');
-const isMap=rel=>/(^|\/)(maps|trailmaps|QR)\//i.test(rel)&&/\.webp$/i.test(rel);
+// 147082/147099 stanno in maps/ ma sono FOTO del Teide (pagine TeideTenerife), non cartine.
+const PHOTOS=new Set(['maps/147082.jpg.webp','maps/147099.jpg.webp']);
+const isMap=rel=>!PHOTOS.has(rel)&&/(^|\/)(maps|trailmaps|QR)\//i.test(rel)&&/\.webp$/i.test(rel);
 const mapSlug=rel=>slugPath(rel.replace(/\.webp$/i,''));
 const cleanUrl=rel=>/\.html?$/i.test(rel)?'/percorsi/'+slugPath(rel)+'/':isMap(rel)?'/cartine/'+mapSlug(rel)+'/':'/media/'+rel.split('/').map(encodeURIComponent).join('/');
 const pageUrls=[];

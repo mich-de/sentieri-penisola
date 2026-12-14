@@ -16,6 +16,16 @@
    "permanent": true
   },
   {
+   "source": "/cartine/maps/147099-jpg",
+   "destination": "/media/maps/147099.jpg.webp",
+   "permanent": false
+  },
+  {
+   "source": "/cartine/maps/147082-jpg",
+   "destination": "/media/maps/147082.jpg.webp",
+   "permanent": false
+  },
+  {
    "source": "/giovis/BorraPizz.htm",
    "destination": "/percorsi/borrapizz/",
    "permanent": true
