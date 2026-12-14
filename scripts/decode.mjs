@@ -68,6 +68,34 @@ h1,h2,h3,h4{font-family:Archivo,sans-serif!important;color:var(--forest)!importa
 hr{border:0;border-top:2px solid var(--line);margin:28px 0}
 pre{overflow-x:auto;white-space:pre-wrap;font-size:14px;background:#f2f6f1;border-radius:14px;padding:16px}
 ::selection{background:var(--lime);color:var(--forest)}
+.sp-route{font-family:Archivo,sans-serif;font-weight:700;font-size:clamp(16px,2.6vw,21px);color:#d9f99d;margin:0 0 6px;line-height:1.45}
+.sp-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px;margin:26px 0 8px}
+.sp-stat{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:14px 16px}
+.sp-stat small{display:block;font-family:Archivo,sans-serif;font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--lime)}
+.sp-stat b{font-family:Archivo,sans-serif;font-size:19px;color:#fff;line-height:1.25}
+.sp-article{max-width:760px;margin:auto}
+.sp-article p{margin:0 0 18px;font-size:17.5px}
+.sp-article h2{font-size:clamp(24px,4vw,32px);margin:38px 0 16px;padding-left:16px;border-left:6px solid var(--lime)}
+.sp-article h2:first-child{margin-top:4px}
+.sp-check{list-style:none;margin:0 0 22px;padding:0;display:grid;gap:10px}
+.sp-check li{background:#f2f7f0;border:1px solid var(--line);border-radius:16px;padding:13px 16px 13px 44px;position:relative}
+.sp-check li:before{content:"\\2713";position:absolute;left:15px;top:12px;width:20px;height:20px;border-radius:50%;background:var(--pine);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.sp-article figure{margin:26px 0}
+.sp-article figure img{width:100%;display:block}
+.sp-article figcaption{font-size:14px;color:var(--muted);margin-top:8px;text-align:center}
+.sp-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:26px 0}
+.sp-gallery figure{margin:0}
+.sp-gallery img{width:100%;height:210px;object-fit:cover;display:block}
+.sp-mapcard{background:var(--forest);border-radius:24px;padding:18px;margin:8px 0 30px;color:#dcefe2}
+.sp-mapcard img{width:100%;display:block;background:#fff}
+.sp-mapcard h2{color:#fff!important;border:0;padding:0;margin:16px 4px 6px}
+.sp-mapcard p{margin:0 4px 14px}
+.sp-actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 4px 4px}
+.sp-btn{background:var(--lime)!important;color:var(--forest)!important;padding:11px 18px;border-radius:999px;text-decoration:none!important;font-family:Archivo,sans-serif;font-weight:800;font-size:14px}
+.sp-btn.ghost{background:rgba(255,255,255,.12)!important;color:#fff!important;border:1px solid rgba(255,255,255,.35)}
+.sp-source{background:#fff8ec;border:1px solid #f3ddba;border-radius:18px;padding:18px 20px;margin-top:36px;font-size:15px}
+@media(max-width:700px){.sp-article p{font-size:16.5px}.sp-stats{grid-template-columns:repeat(2,1fr)}}
+
 @media(max-width:700px){
  body{font-size:16px!important}
  .sp-hero-in{padding:38px 18px 84px}
@@ -79,11 +107,105 @@ pre{overflow-x:auto;white-space:pre-wrap;font-size:14px;background:#f2f6f1;borde
  .sp-logo b{font-size:15px}
 }
 </style>`;
-const TOP=`<div class="sp-progress" id="sp-progress"></div><div class="sp-top"><div class="sp-top-in"><a class="sp-logo" href="/"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#a3e635"/><path d="M8 34 L20 14 L27 25 L31 19 L41 34 Z" fill="#0b2e21"/><circle cx="34" cy="13" r="4" fill="#f97316"/></svg><span><b>Sentieri della Penisola</b><small>Hiking &middot; Percorsi &middot; Camminate</small></span></a><a class="sp-nav sp-hide" href="/#sentieri">Sentieri</a><a class="sp-nav sp-hide" href="/#cartine">Cartine</a><a class="sp-nav sp-hide" href="/#archivio">Archivio</a><a class="sp-nav sp-hide" href="/#eventi">Eventi</a><a class="sp-back" href="/">&larr; Torna al sito</a></div></div>
-<header class="sp-hero"><div class="sp-hero-in"><div class="sp-kicker">Percorso &middot; descrizione originale</div><h1 id="sp-title"></h1><p class="sp-credit">Testo originale di Giovanni Visetti, caricato dentro questo sito: percorso, foto e cartine come li ha descritti lui.</p><div class="sp-chips"><span>&#9968; Archivio Giovis</span><span>Testo integrale</span><span>Penisola Sorrentina &amp; dintorni</span></div></div><svg class="sp-mountains" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 80 L180 34 L320 62 L520 12 L700 54 L900 20 L1100 60 L1280 28 L1440 58 L1440 80 Z" fill="#edf2ec"/></svg></header>
+const escH=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const topHtml=meta=>`<div class="sp-progress" id="sp-progress"></div><div class="sp-top"><div class="sp-top-in"><a class="sp-logo" href="/"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#a3e635"/><path d="M8 34 L20 14 L27 25 L31 19 L41 34 Z" fill="#0b2e21"/><circle cx="34" cy="13" r="4" fill="#f97316"/></svg><span><b>Sentieri della Penisola</b><small>Hiking &middot; Percorsi &middot; Camminate</small></span></a><a class="sp-nav sp-hide" href="/#sentieri">Sentieri</a><a class="sp-nav sp-hide" href="/#cartine">Cartine</a><a class="sp-nav sp-hide" href="/#archivio">Archivio</a><a class="sp-nav sp-hide" href="/#eventi">Eventi</a><a class="sp-back" href="/">&larr; Torna al sito</a></div></div>
+<header class="sp-hero"><div class="sp-hero-in"><div class="sp-kicker">${meta&&(meta.stats&&meta.stats.length||meta.route)?'Percorso hiking &middot; dati Giovis':'Archivio Giovis &middot; pagina originale'}</div><h1 id="sp-title">${meta&&meta.title?escH(meta.title):''}</h1>${meta&&meta.route?`<p class="sp-route">${meta.route}</p>`:''}<p class="sp-credit">Informazioni e cartine di Giovanni Visetti, reimpaginate per camminare: percorso, dati tecnici, foto e cartina in un'unica scheda moderna. Il testo resta il suo, integrale.</p>${meta&&meta.stats&&meta.stats.length?`<div class="sp-stats">${meta.stats.map(x=>`<div class="sp-stat"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('')}</div>`:`<div class="sp-chips"><span>&#9968; Archivio Giovis</span><span>Testo integrale</span><span>Penisola Sorrentina &amp; dintorni</span></div>`}</div><svg class="sp-mountains" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 80 L180 34 L320 62 L520 12 L700 54 L900 20 L1100 60 L1280 28 L1440 58 L1440 80 Z" fill="#edf2ec"/></svg></header>
 <main class="sp-wrap"><article class="sp-card">`;
 const FOOT=`</article></main><footer class="sp-foot"><div class="sp-foot-in"><p><b>Sentieri della Penisola</b> &middot; hiking, percorsi e camminate tra Sorrento, Costiera Amalfitana, Monti Lattari e Capri.<br>Informazioni, descrizioni, cartine e foto: &copy; Giovanni Visetti. Un'idea di Michele De Angelis &middot; <a href="https://mdeangelis.me">mdeangelis.me</a></p><p><a href="/">&larr; Torna a Sentieri della Penisola</a></p></div></footer><a class="sp-up" href="#" aria-label="Torna su">&uarr;</a>
 <script>(function(){var t=(document.title||"").trim();var h=document.getElementById("sp-title");if(h)h.textContent=t||"Descrizione originale";if(window.self!==window.top)document.body.classList.add("sp-embedded");document.querySelectorAll("img").forEach(function(i){i.loading="lazy"});var bar=document.getElementById("sp-progress");addEventListener("scroll",function(){var d=document.documentElement;var m=d.scrollHeight-d.clientHeight;bar.style.width=(m>0?(d.scrollTop/m*100):0)+"%"});})();</script>`;
+
+// Reimpaginazione moderna hiking: i dati restano quelli di Giovis
+// (testo integrale), ma la tabella FrontPage a colonne viene sciolta
+// in una scheda percorso: itinerario, dati tecnici, sezioni, cartina,
+// galleria foto. Se l'estrazione perdesse testo, si torna al layout
+// precedente (fallback in stylize).
+const CURATED={
+ 'sirenuse.htm':{title:'Sentiero delle Sirenuse',
+  route:'Sant&rsquo;Agata &#8594; Torca &#8594; Malacoccola &#8594; Pizzetiello &#8594; San Martino &#8594; Tore &#8594; Sant&rsquo;Agata',
+  stats:[['Distanza','~9 km'],['Dislivello','~300 m'],['Tempo','2h30&ndash;4h'],['Quota','330&ndash;520 m'],['Tipo','Anello'],['Difficolt&agrave;','Nessuna particolare']],
+  map:{img:'/media/maps/SirenuseTrail975.gif.webp',href:'/cartine/maps/sirenusetrail975-gif/',label:'Cartina del Sentiero delle Sirenuse'}}
+};
+const fixMoji=x=>x.replace(/\u00c3\u00a0/g,'&agrave;').replace(/\u00c3\u00a8/g,'&egrave;').replace(/\u00c3\u00a9/g,'&eacute;').replace(/\u00c3\u00ac/g,'&igrave;').replace(/\u00c3\u00b2/g,'&ograve;').replace(/\u00c3\u00b9/g,'&ugrave;').replace(/\u00e2\u0080\u00a2/g,'&bull;').replace(/\u00e2\u0080\u0099/g,'&rsquo;').replace(/\u00e2\u0080\u0098/g,'&lsquo;').replace(/\u00e2\u0080\u009c/g,'&ldquo;').replace(/\u00e2\u0080\u009d/g,'&rdquo;').replace(/\u00e2\u0080\u0093/g,'&ndash;').replace(/\u00e2\u0080\u0094/g,'&mdash;').replace(/\u00c2\u00b0/g,'&deg;').replace(/\u00c2\u00a0/g,' ');
+const plainOf=h=>fixMoji(h.replace(/<[^>]+>/g,' ').replace(/&nbsp;/gi,' ').replace(/&amp;/gi,'&').replace(/&bull;/gi,'\u2022').replace(/&rsquo;/gi,"'").replace(/&[a-z]+;/gi,' ').replace(/\s+/g,' ').trim());
+const mediaExists=src=>{if(!src.startsWith('/media/'))return true;let rel;try{rel=decodeURIComponent(src.slice(7))}catch{rel=src.slice(7)}
+ return fs.existsSync(path.join('giovis-encoded',rel+'.b64'))||fs.existsSync(path.join('giovis-encoded',rel.replace(/\.webp$/i,'')+'.b64'));};
+const cleanInline=h=>{
+ h=h.replace(/<script[\s\S]*?<\/script>/gi,'').replace(/<style[\s\S]*?<\/style>/gi,'');
+ h=h.replace(/<\/?(span|font|u|small|big|sub|sup|center|div|table|tbody|thead|tr|td|th|blockquote)[^>]*>/gi,'');
+ h=h.replace(/<b(\s[^>]*)?>/gi,'<strong>').replace(/<\/b>/gi,'</strong>');
+ h=h.replace(/<a\s[^>]*href="([^"]*)"[^>]*>/gi,'<a href="$1">');
+ h=h.replace(/<img\s[^>]*src="([^"]*)"[^>]*>/gi,(m,src)=>mediaExists(src)?'<img src="'+src+'" alt="" loading="lazy">':'');
+ h=h.replace(/<(p|li|ul|ol|h[1-6]|strong|em|i|br|hr)(\s[^>]*)?>/gi,'<$1>');
+ h=h.replace(/<(?!\/?(a|strong|em|i|br|img)\b)[^>]+>/gi,'');
+ return fixMoji(h).replace(/(&nbsp;\s*)+/gi,' ').replace(/\s+/g,' ').trim();
+};
+const reflow=(s,rel)=>{
+ const cur=CURATED[(rel||'').toLowerCase()]||{};
+ const titleM=s.match(/<title>([\s\S]*?)<\/title>/i);
+ const docTitle=titleM?plainOf(titleM[1]):'';
+ let body=(s.match(/<body[^>]*>([\s\S]*?)<\/body>/i)||[,''])[1]||s;
+ body=body.replace(/<script[\s\S]*?<\/script>/gi,'').replace(/<style[\s\S]*?<\/style>/gi,'');
+ // banner e pulsanti del vecchio sito: non sono contenuti del percorso
+ body=body.replace(/<a[^>]*href="[^"]*(discettazionierranti|maratrail\/mtetrek|travels\/hpagetrav|percorsi\/default\/)[^"]*"[^>]*>[\s\S]*?<\/a>/gi,'');
+ body=body.replace(/<img[^>]*src="[^"]*(HOME07|BNRblog|maratraiilx|gvtrav|shinystat|med200x60)[^"]*"[^>]*>/gi,'');
+ const origPlain=plainOf(body);
+ const marked=body
+  .replace(/<\/(p|li|td|tr|div|center|h[1-6]|blockquote)>/gi,'\n@@\n')
+  .replace(/<(p|li|h[1-6])(\s[^>]*)?>/gi,'\n@@\n')
+  .replace(/<br\s*\/?>/gi,'\n@@\n')
+  .replace(/(caratteristiche tecniche|punti di forza)/gi,'\n@@\n$1\n@@\n');
+ const blocks=[];let route=cur.route||'';let seenTitle=false;
+ for(const chunk of marked.split(/\s*@@\s*/)){
+  const html=cleanInline(chunk);const text=plainOf(html);
+  const imgs=[...html.matchAll(/<img src="([^"]*)"[^>]*>/gi)].map(m=>m[1]);
+  if(!text&&!imgs.length)continue;
+  if(text.length<2&&!imgs.length)continue;
+  if(/^(home|torna|back)$/i.test(text))continue;
+  if(!seenTitle&&(text===docTitle||(cur.title&&text===cur.title))){seenTitle=true;continue;}
+  if(text.length<=150&&(text.match(/>/g)||[]).length>=2&&cur.route)continue;
+  if(!route&&text.length<=150&&(text.match(/>/g)||[]).length>=2&&!/[.!?]$/.test(text)){route=escH(text).replace(/&gt;/g,'&#8594;');continue;}
+  if(imgs.length&&text.length<3){for(const src of imgs)if(!/^\/cartine\//.test(src))blocks.push({t:'img',src});continue;}
+  if(/^[•·\-–]\s*/.test(text)){blocks.push({t:'li',html:html.replace(/^[•·\-–]\s*/,'')});continue;}
+  const known=/^(caratteristiche tecniche|punti di forza|il percorso|descrizione|cartina|video|foto|come arrivare|note|avvertenze|english|in english)/i.test(text);
+  if(text.length<=64&&!/<a\s/.test(html)&&(known||(/<strong>/.test(html)&&plainOf(html.replace(/<strong>[\s\S]*?<\/strong>/i,''))===''&&!/[.,;:]$/.test(text)))){
+   blocks.push({t:'h2',html:escH(text.replace(/:$/,''))});continue;}
+  blocks.push({t:'p',html});
+ }
+ for(let j=blocks.length-1;j>0;j--){const a=blocks[j-1],b=blocks[j];
+  if(a.t==='p'&&b.t==='p'&&!/[.!?:;]$/.test(plainOf(a.html))&&/^[a-z\u00e0-\u00ff]/.test(plainOf(b.html))){a.html+=' '+b.html;blocks.splice(j,1);}}
+ const got=blocks.map(b=>plainOf(b.html||'')).join(' ').length;
+ if(!blocks.length||got<origPlain.length*0.5)return null;
+ // dati tecnici generici dal testo, se non curati
+ let stats=cur.stats||[];
+ if(!stats.length){
+  const km=origPlain.match(/(?:anello|percorso|escursione|itinerario)[^.<]{0,50}?(\d+[.,]?\d*)\s*km\b/i)||origPlain.match(/(\d+[.,]?\d*)\s*km[^.<]{0,30}?(?:anello|percorso|escursione)/i),dis=origPlain.match(/(\d+)\s*m(?:etri)?\s+di dislivello/i),
+        tempo=origPlain.match(/\b(\d+h\d*'?\s*[-–]\s*\d+h\d*'?|\d+h\d+)\b/i),quota=origPlain.match(/quota minima\s*(\d+)\s*m.*?massima\s*(\d+)\s*m/i);
+  if(km)stats.push(['Distanza','~'+km[1]+' km']);
+  if(dis)stats.push(['Dislivello','~'+dis[1]+' m']);
+  if(tempo)stats.push(['Tempo',tempo[1].replace(/\s+/g,'')]);
+  if(quota)stats.push(['Quota',quota[1]+'&ndash;'+quota[2]+' m']);
+  if(/ad anello/i.test(origPlain))stats.push(['Tipo','Anello']);
+ }
+ // cartina: curata o primo link /cartine/ nel testo
+ let map=cur.map||null;
+ if(!map){const m=body.match(/href="(\/cartine\/[^"]+)"/i);if(m)map={href:m[1],label:'Cartina del percorso'};}
+ let out='<div class="sp-article">';
+ if(map)out+='<section class="sp-mapcard">'+(map.img?`<a href="${map.href}"><img src="${map.img}" alt="${escH(map.label)}" loading="lazy"></a>`:'')+`<h2>${escH(map.label)}</h2><p>Cartina originale di Giovanni Visetti: aprila a tutto schermo, zoomala in cammino o scaricala per usarla offline.</p><div class="sp-actions"><a class="sp-btn" href="${map.href}">Apri cartina interattiva</a>${map.img?`<a class="sp-btn ghost" href="${map.img}" download>Scarica WebP</a>`:''}<a class="sp-btn ghost" href="/#cartine">Tutte le cartine</a></div></section>`;
+ let i=0,firstP=true;
+ while(i<blocks.length){
+  const b=blocks[i];
+  if(b.t==='li'){const items=[];while(i<blocks.length&&blocks[i].t==='li')items.push(blocks[i++].html);
+   out+='<ul class="sp-check">'+items.map(x=>'<li>'+x+'</li>').join('')+'</ul>';continue;}
+  if(b.t==='img'){const imgs=[];while(i<blocks.length&&blocks[i].t==='img')imgs.push(blocks[i++].src);
+   out+=imgs.length>1?'<div class="sp-gallery">'+imgs.map(src=>`<figure><img src="${src}" alt="" loading="lazy"></figure>`).join('')+'</div>'
+    :`<figure><img src="${imgs[0]}" alt="" loading="lazy"></figure>`;continue;}
+  if(b.t==='h2'){out+='<h2>'+b.html+'</h2>';i++;continue;}
+  if(firstP&&plainOf(b.html).length>140){out+='<h2>Il percorso</h2>';firstP=false;}
+  out+='<p>'+b.html+'</p>';i++;
+ }
+ out+='<div class="sp-source"><b>Fonte:</b> informazioni, descrizione, foto e cartine di <b>Giovanni Visetti</b> (archivio Giovis), qui reimpaginate in una scheda hiking moderna senza riscrivere il suo testo. Controlla sempre condizioni e segnaletica sul posto; emergenze 112.</div></div>';
+ return {html:out,meta:{title:cur.title||docTitle,route,stats}};
+};
 const stylize=(s,rel)=>{
  if(rel)s=s.replace(/<head[^>]*>/i,m=>m+'<link rel="canonical" href="https://sentieri-penisola.vercel.app'+cleanUrl(rel)+'">');
  if(/id="sp-style"/.test(s))return s;
@@ -91,8 +213,10 @@ const stylize=(s,rel)=>{
  if(/<\/head>/i.test(s))s=s.replace(/<\/head>/i,HEAD+'</head>');
  else if(/<head[^>]*>/i.test(s))s=s.replace(/<head[^>]*>/i,m=>m+HEAD);
  else s=HEAD+s;
- if(/<body[^>]*>/i.test(s))s=s.replace(/<body[^>]*>/i,m=>m+TOP);
- else s=TOP+s;
+ const rf=/<frameset/i.test(s)?null:reflow(s,rel);
+ if(rf){s=s.replace(/<body[^>]*>[\s\S]*?<\/body>/i,'<body>'+topHtml(rf.meta)+rf.html+FOOT+'</body>');return s;}
+ if(/<body[^>]*>/i.test(s))s=s.replace(/<body[^>]*>/i,m=>m+topHtml(null));
+ else s=topHtml(null)+s;
  if(/<\/body>/i.test(s))s=s.replace(/<\/body>/i,FOOT+'</body>');
  else s+=FOOT;
  return s;
