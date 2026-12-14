@@ -9,7 +9,12 @@ const slugPath=rel=>rel.split('/').map(slugSeg).filter(Boolean).join('/');
 const PHOTOS=new Set(['maps/147082.jpg.webp','maps/147099.jpg.webp']);
 const isMap=rel=>!PHOTOS.has(rel)&&/(^|\/)(maps|trailmaps|QR)\//i.test(rel)&&/\.webp$/i.test(rel);
 const mapSlug=rel=>slugPath(rel.replace(/\.webp$/i,''));
-const cleanUrl=rel=>/\.html?$/i.test(rel)?'/percorsi/'+slugPath(rel)+'/':isMap(rel)?'/cartine/'+mapSlug(rel)+'/':'/media/'+rel.split('/').map(encodeURIComponent).join('/');
+const cleanUrl=rel=>maraOf(rel)?maraUrl(maraOf(rel)):/\.html?$/i.test(rel)?'/percorsi/'+slugPath(rel)+'/':isMap(rel)?'/cartine/'+mapSlug(rel)+'/':'/media/'+rel.split('/').map(encodeURIComponent).join('/');
+const MARA=JSON.parse(fs.readFileSync('data/maratrail-pdf.json','utf8'));
+const maraByFile=new Map(MARA.map(x=>[x.file,x]));
+const maraByBase=new Map(MARA.map(x=>[x.file.split('/').pop().toLowerCase(),x]));
+const maraOf=rel=>maraByFile.get(rel)||(/\.pdf$/i.test(rel)?maraByBase.get(rel.split('/').pop().toLowerCase()):null);
+const maraUrl=x=>'/'+x.section+'/'+x.slug+'/';
 const pageUrls=[];
 const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(d,e.name)):[path.join(d,e.name)]);
 // Le descrizioni originali restano integrali e interne: i link a giovis.com
@@ -276,7 +281,7 @@ const internalize=(buf,rel)=>{
  // il testo resta. Appena il file viene aggiunto a giovis-encoded
  // il riferimento torna automaticamente.
  const ok=existingUrls();
- const dead=u=>{u=u.split(/[?#]/)[0];if(!/^\/(media|percorsi|cartine|posters)\//.test(u))return false;
+ const dead=u=>{u=u.split(/[?#]/)[0];if(!/^\/(media|percorsi|cartine|programmi|posters)\//.test(u))return false;
   try{u=decodeURIComponent(u)}catch{} return !ok.has(u)&&!ok.has(u.replace(/\/?$/,'/'));};
  s=s.replace(/<img[^>]*\bsrc="([^"]*)"[^>]*>/gi,(m,src)=>dead(src)?'':m);
  s=s.replace(/<link[^>]*\bhref="([^"]*)"[^>]*>/gi,(m,src)=>dead(src)?'':m);
@@ -325,11 +330,31 @@ const mapViewer=(rel)=>{
 <section class="panel"><h2>Usarla in cammino: app terze o custom</h2><p><b>GPX/KML</b> è il formato universale: si importa in <b>Komoot, AllTrails, Wikiloc, OsmAnd, Gaia GPS, Strava</b> e negli orologi GPS. Dove la traccia verificata esiste, qui sopra trovi il collegamento diretto; la cartina WebP resta il riferimento visivo offline (scaricala prima di partire).</p><p><b>App custom Sentieri</b>: sì, si può fare come PWA/Android leggera sullo stesso archivio (percorsi, cartine offline, GPX, posizione GPS, avvisi), senza duplicare i contenuti. Prima servono le tracce GPX verificate percorso per percorso.</p><p class="note">Fonte cartina: © Giovanni Visetti, archivio Giovis. Controlla sempre condizioni e segnaletica sul posto; emergenze 112.</p></section></main>
 <footer><div>Sentieri della Penisola · un'idea di Michele De Angelis</div></footer>
 <script>let z=1;const img=document.getElementById('map');const set=()=>img.style.width=(z*100)+'%';zin.onclick=()=>{z=Math.min(4,z*1.4);set()};zout.onclick=()=>{z=Math.max(1,z/1.4);set()};zfit.onclick=()=>{z=1;set()};img.ondblclick=()=>{z=z>1?1:2.2;set()};share.onclick=async()=>{const d={title:document.title,url:location.href};if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(location.href);share.textContent='Link copiato'}};</script></body></html>`};
+
+const maraLanding=x=>{
+ const raw='/media/'+x.file.split('/').map(encodeURIComponent).join('/');
+ const isMapPdf=x.section==='cartine';
+ const kind=isMapPdf?'Cartina PDF MaraTrail':'Programma PDF MaraTrail';
+ const what=isMapPdf?'È una cartina in formato A4: puoi aprirla a tutto schermo, stamparla o salvarla sul telefono prima di partire.':'È il programma storico di una camminata MaraTrail: racconta percorso, tappe e organizzazione di quell’edizione.';
+ const caution=isMapPdf?'Non è una traccia GPS e non dice se oggi il sentiero è aperto: controlla meteo, chiusure, acqua e segnaletica prima di partire.':'Date, orari, trasporti e contatti sono quelli dell’epoca: non usarli come informazioni attuali.';
+ return `<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(x.title)} · ${kind} · Sentieri della Penisola</title><meta name="description" content="${esc(x.desc)}">
+<link rel="canonical" href="https://sentieri-penisola.vercel.app${maraUrl(x)}">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>body{margin:0;font-family:Inter,system-ui,sans-serif;background:#edf2ec;color:#14261c;line-height:1.65}header{background:linear-gradient(135deg,#0b2e21,#14532d 58%,#0f766e);color:#fff;padding:34px 20px 42px}header .in,main,footer div{max-width:980px;margin:auto}.kick{color:#d9f99d;font-family:Archivo,sans-serif;font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:12px}h1{font-family:Archivo,sans-serif;font-size:clamp(34px,7vw,64px);line-height:1.02;letter-spacing:-.03em;margin:12px 0}.place{color:#e7f5e9;font-size:18px;margin:0}main{padding:22px 20px}.card{background:#fff;border-radius:24px;padding:26px;box-shadow:0 18px 44px rgba(11,46,33,.12)}.lead{font-size:19px;margin-top:0}.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:22px 0}.fact{background:#f2f7ef;border:1px solid #dbe5da;border-radius:16px;padding:14px}.fact small{display:block;color:#52665a;font-family:Archivo,sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.1em;font-size:11px}.fact b{font-size:17px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}.btn{display:inline-flex;align-items:center;min-height:48px;background:#166534;color:#fff;border:2px solid #166534;padding:10px 18px;border-radius:999px;text-decoration:none;font-family:Archivo,sans-serif;font-weight:800}.btn.alt{background:#fff;color:#14532d}.btn:focus-visible,a:focus-visible{outline:3px solid #f97316;outline-offset:3px}.warn{background:#fff7ed;border-left:5px solid #f97316;border-radius:12px;padding:14px 16px}.preview{width:100%;height:min(78vh,900px);border:0;border-radius:18px;background:#dcefe2;margin-top:18px}footer{padding:0 20px 38px;color:#52665a}@media(max-width:620px){.card{padding:20px}.preview{height:62vh}.actions .btn{flex:1;justify-content:center}}</style></head>
+<body><header><div class="in"><div class="kick">${kind} · spiegato semplice</div><h1>${esc(x.title)}</h1><p class="place">${esc(x.place)}</p></div></header>
+<main><section class="card"><p class="lead">${esc(x.desc)}</p><p>${what}</p>
+<div class="facts"><div class="fact"><small>Che cos’è</small><b>${isMapPdf?'Cartina da consultare':'Programma storico'}</b></div><div class="fact"><small>Zona</small><b>${esc(x.area)}</b></div><div class="fact"><small>Formato</small><b>PDF · ${x.pages} ${x.pages===1?'pagina':'pagine'}</b></div><div class="fact"><small>Fonte</small><b>Giovanni Visetti · MaraTrail</b></div></div>
+<div class="actions"><a class="btn" href="${raw}" target="_blank" rel="noopener">Apri il PDF</a><a class="btn alt" href="${raw}" download>Scarica il PDF</a><a class="btn alt" href="/#cartine">Tutte le cartine</a></div>
+<p class="warn"><b>Attenzione:</b> ${caution} In emergenza chiama il 112.</p>
+<iframe class="preview" src="${raw}#view=FitH" title="Anteprima PDF: ${esc(x.title)}" loading="lazy"></iframe>
+<p>Se l’anteprima non si vede sul telefono, usa “Apri il PDF”. Nome originale del file: <code>${esc(x.file.split('/').pop())}</code>.</p></section></main>
+<footer><div><a href="/">← Sentieri della Penisola</a> · Cartine e programmi © Giovanni Visetti, archivio Giovis/MaraTrail.</div></footer></body></html>`};
 const write=(rel,buf)=>{
  if(/\.html?$/i.test(rel)){pageUrls.push(cleanUrl(rel));
   const out=path.join('dist/percorsi',slugPath(rel),'index.html');
   fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,internalize(buf,rel));}
- else{const out=path.join('dist/media',rel); if(isMap(rel)){const v=path.join('dist/cartine',mapSlug(rel),'index.html');fs.mkdirSync(path.dirname(v),{recursive:true});fs.writeFileSync(v,mapViewer(rel));pageUrls.push(cleanUrl(rel));}
+ else{const out=path.join('dist/media',rel); const mara=maraByFile.get(rel); if(mara){const v=path.join('dist',mara.section,mara.slug,'index.html');fs.mkdirSync(path.dirname(v),{recursive:true});fs.writeFileSync(v,maraLanding(mara));pageUrls.push(maraUrl(mara));} if(isMap(rel)){const v=path.join('dist/cartine',mapSlug(rel),'index.html');fs.mkdirSync(path.dirname(v),{recursive:true});fs.writeFileSync(v,mapViewer(rel));pageUrls.push(cleanUrl(rel));}
   fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,buf);}};
 const files=walk('giovis-encoded');let n=0;const done=new Set();
 for(const f of files){

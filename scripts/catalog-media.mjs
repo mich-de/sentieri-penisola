@@ -3,6 +3,10 @@
 // Output: data/media-catalog.json + data/media-catalog.csv
 import fs from 'node:fs';import path from 'node:path';
 const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(d,e.name)):[path.join(d,e.name)]);
+const MARA=JSON.parse(fs.readFileSync('data/maratrail-pdf.json','utf8'));
+const maraByFile=new Map(MARA.map(x=>[x.file,x]));
+const maraByBase=new Map(MARA.map(x=>[x.file.split('/').pop().toLowerCase(),x]));
+const maraOf=m=>maraByFile.get(m)||(/\.pdf$/i.test(m)?maraByBase.get(m.split('/').pop().toLowerCase()):null);
 const media=walk('giovis-encoded').filter(f=>f.endsWith('.b64')).map(f=>f.slice('giovis-encoded/'.length,-4))
   .filter(f=>/\.(webp|pdf)$/i.test(f)).sort();
 // pagine che citano ogni media (contesto)
@@ -13,7 +17,7 @@ const slugSeg=x=>{try{x=decodeURIComponent(x)}catch{}return x.replace(/\.html?$/
 const slugPath=rel=>rel.split('/').map(slugSeg).filter(Boolean).join('/');
 const PHOTOS=new Set(['maps/147082.jpg.webp','maps/147099.jpg.webp']);
 const isMapViewer=rel=>!PHOTOS.has(rel)&&/(^|\/)(maps|trailmaps|QR)\//i.test(rel)&&/\.webp$/i.test(rel);
-const urlOf=rel=>isMapViewer(rel)?'/cartine/'+slugPath(rel.replace(/\.webp$/i,''))+'/':'/media/'+rel.split('/').map(encodeURIComponent).join('/');
+const urlOf=rel=>maraOf(rel)?'/'+maraOf(rel).section+'/'+maraOf(rel).slug+'/':isMapViewer(rel)?'/cartine/'+slugPath(rel.replace(/\.webp$/i,''))+'/':'/media/'+rel.split('/').map(encodeURIComponent).join('/');
 const PS='Penisola Sorrentina',CA='Costiera Amalfitana',ML='Monti Lattari e Faito',CP='Capri',
       PA='Penisola Sorrentina e Costiera Amalfitana',ES='Estero — viaggi e orientamento',NG='Non geografico',CM='Campania';
 // override puntuali: file -> [titolo,tipo,area,luogo]
@@ -64,6 +68,7 @@ const O={
 };
 const titleize=f=>{const t=f.split('/').pop().replace(/\.(gif|jpg|pdf)(\.webp)?$/i,'').replace(/([a-z])([A-Z])/g,'$1 $2').replace(/[-_]+/g,' ').trim();return t.charAt(0).toUpperCase()+t.slice(1)};
 function classify(m){
+  const mara=maraOf(m);if(mara)return[mara.title,mara.type,mara.area,mara.place];
   if(O[m])return O[m];
   const pdf=/\.pdf$/i.test(m), low=m.toLowerCase();
   if(m.startsWith('costeSorrentoAmalfi/')){const n=m.match(/map(\d+)/)[1];
@@ -101,7 +106,7 @@ const catalog=media.map(m=>{
   const key=titolo.toLowerCase().replace(/ \(versione jpg\)| · maratrail/g,'');
   const dup=seen.has(key)&&!/tavola|preferite/.test(titolo)?seen.get(key):null;
   if(!dup)seen.set(key,m);
-  return{file:m,titolo,tipo,area,luogo,formato:/\.pdf$/i.test(m)?'PDF':'WebP',
+  const mara=maraOf(m);return{file:m,titolo,...(mara?{titoloEn:mara.titleEn,descrizione:mara.desc,descrizioneEn:mara.descEn,pagine:mara.pages}:{}),tipo,area,luogo,formato:/\.pdf$/i.test(m)?'PDF':'WebP',
     anno:(m.match(/20\d\d/)||[''])[0],url:urlOf(m),
     pagina:refs.length?'/percorsi/'+slugPath(refs[0])+'/':'',
     inCartine:/^(Cartina|PDF — cartina|Profilo)/.test(tipo)&&area!==ES&&area!==NG,
@@ -109,8 +114,8 @@ const catalog=media.map(m=>{
 });
 fs.mkdirSync('data',{recursive:true});
 fs.writeFileSync('data/media-catalog.json',JSON.stringify(catalog,null,1));
-const csv=['file;titolo;tipo;area;luogo;formato;anno;url;pagina;inCartine',
- ...catalog.map(c=>[c.file,c.titolo,c.tipo,c.area,c.luogo,c.formato,c.anno,c.url,c.pagina,c.inCartine?'si':'no'].join(';'))].join('\n');
+const csv=['file;titolo;descrizione;tipo;area;luogo;formato;anno;url;pagina;inCartine',
+ ...catalog.map(c=>[c.file,c.titolo,(c.descrizione||'').replace(/;/g,','),c.tipo,c.area,c.luogo,c.formato,c.anno,c.url,c.pagina,c.inCartine?'si':'no'].join(';'))].join('\n');
 fs.writeFileSync('data/media-catalog.csv',csv+'\n');
 const count=k=>Object.fromEntries([...catalog.reduce((a,c)=>a.set(c[k],(a.get(c[k])||0)+1),new Map())].sort((a,b)=>b[1]-a[1]));
 console.log('totale',catalog.length,'inCartine',catalog.filter(c=>c.inCartine).length,'duplicati',catalog.filter(c=>c.duplicatoDi).length);

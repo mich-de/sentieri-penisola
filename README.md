@@ -12,6 +12,7 @@ Un'idea di Michele De Angelis · mdeangelis.me
 ## Struttura
 - `index.html` — sito bilingue (ricerca, filtri, sentieri, archivio, eventi)
 - `giovis-encoded/` — file Giovis (pagine, PDF, cartine/QR) in base64, perché il push via connettore accetta solo testo; `scripts/decode.mjs` li ripristina in build Vercel come pagine pulite `dist/percorsi/<slug>/index.html` (canonical + `sitemap.xml`/`robots.txt` generati) e asset `dist/media/…`, riscrive tutti i link interni/a giovis.com verso gli URL puliti e reimpagina ogni pagina come scheda hiking moderna (itinerario, dati tecnici, sezioni, cartina, galleria) sciogliendo la tabella FrontPage, senza riscrivere le descrizioni originali di Giovanni Visetti.
+- `data/maratrail-pdf.json` — nomi umani e descrizioni semplici IT/EN dei 15 PDF MaraTrail; le schede `/cartine/<slug>/` e `/programmi/<slug>/` spiegano cosa contiene il PDF prima di aprirlo/scaricarlo.
 - `vercel.json` — cleanUrls/trailingSlash, redirect 301 dei vecchi `/giovis/*.htm` → `/percorsi/<slug>/` e asset → `/media/…`, redirect dell'host `sentieri-penisola-git.vercel.app` sul sito unico.
 
 ## Pubblicazione
