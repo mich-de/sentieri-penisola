@@ -1,1 +1,1 @@
-{"buildCommand":"npm run build","outputDirectory":"dist"}
+{"buildCommand":"npm run build","outputDirectory":"dist","redirects":[{"destination":"https://sentieri-penisola.vercel.app/:path*","has":[{"type":"host","value":"sentieri-penisola-git.vercel.app"}],"permanent":true,"source":"/:path*"}]}
