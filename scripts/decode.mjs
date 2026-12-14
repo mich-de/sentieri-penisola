@@ -350,6 +350,19 @@ const maraLanding=x=>{
 <iframe class="preview" src="${raw}#view=FitH" title="Anteprima PDF: ${esc(x.title)}" loading="lazy"></iframe>
 <p>Se l’anteprima non si vede sul telefono, usa “Apri il PDF”. Nome originale del file: <code>${esc(x.file.split('/').pop())}</code>.</p></section></main>
 <footer><div><a href="/">← Sentieri della Penisola</a> · Cartine e programmi © Giovanni Visetti, archivio Giovis/MaraTrail.</div></footer></body></html>`};
+// Un solo link per le 11 tavole Coste del libro 2018 (niente 11 schede uguali in #cartine).
+const costePage=()=>{
+ const cards=Array.from({length:11},(_,i)=>i+1).map(n=>{
+  const img=`/media/costeSorrentoAmalfi/map${n}.jpg.webp`;
+  return `<article class="plate"><a href="${img}" target="_blank" rel="noopener"><img src="${img}" alt="Coste sorrentina e amalfitana, tavola ${n}" loading="lazy" decoding="async"></a><div class="pbody"><h2>Tavola ${n}</h2><div class="actions"><a class="btn" href="${img}" target="_blank" rel="noopener">Apri a tutto schermo</a><a class="btn alt" href="${img}" download>Scarica WebP</a></div></div></article>`;}).join('');
+ return `<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coste sorrentina e amalfitana — 11 tavole (libro 2018) · Sentieri della Penisola</title><meta name="description" content="Le 11 tavole cartografiche delle coste sorrentina e amalfitana dal libro 2018 di Giovanni Visetti, in un unico link: apri o scarica ogni tavola in WebP.">
+<link rel="canonical" href="https://sentieri-penisola.vercel.app/cartine/coste-sorrentina-amalfitana/">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>body{margin:0;font-family:Inter,system-ui,sans-serif;background:#edf2ec;color:#14261c;line-height:1.65}header{background:linear-gradient(135deg,#0b2e21,#14532d 58%,#0f766e);color:#fff;padding:34px 20px 42px}header .in,main,footer div{max-width:1180px;margin:auto}.kick{color:#d9f99d;font-family:Archivo,sans-serif;font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:12px}h1{font-family:Archivo,sans-serif;font-size:clamp(32px,6vw,58px);line-height:1.02;letter-spacing:-.03em;margin:12px 0}.sub{color:#e7f5e9;font-size:18px;margin:0;max-width:44em}main{padding:22px 20px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}.plate{background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 14px 34px rgba(11,46,33,.12)}.plate img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#dcefe2}.pbody{padding:16px 18px 18px}.pbody h2{font-family:Archivo,sans-serif;margin:0 0 12px;font-size:22px}.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{display:inline-flex;align-items:center;min-height:44px;background:#166534;color:#fff;border:2px solid #166534;padding:8px 14px;border-radius:999px;text-decoration:none;font-family:Archivo,sans-serif;font-weight:800;font-size:14px}.btn.alt{background:#fff;color:#14532d}.btn:focus-visible,a:focus-visible{outline:3px solid #f97316;outline-offset:3px}.note{background:#fff;border-radius:18px;padding:18px 20px;margin:0 0 18px}footer{padding:0 20px 38px;color:#52665a}@media(max-width:620px){.grid{grid-template-columns:1fr}.actions .btn{flex:1;justify-content:center}}</style></head>
+<body><header><div class="in"><div class="kick">Cartine · libro 2018 · un solo link</div><h1>Coste sorrentina e amalfitana</h1><p class="sub">Le 11 tavole cartografiche della costa da Sorrento ad Amalfi, dal libro 2018 di Giovanni Visetti. Scegli la tavola: si apre a tutto schermo e puoi scaricarla in WebP per usarla offline.</p></div></header>
+<main><p class="note">Sono tavole di orientamento del territorio, non tracce GPS: prima di camminare controlla meteo, chiusure e segnaletica. <a href="/percorsi/libri/coste2018/">Pagina del libro 2018</a> · <a href="/#cartine">Tutte le cartine</a></p><div class="grid">${cards}</div></main>
+<footer><div><a href="/">← Sentieri della Penisola</a> · Tavole © Giovanni Visetti, archivio Giovis.</div></footer></body></html>`};
 const write=(rel,buf)=>{
  if(/\.html?$/i.test(rel)){pageUrls.push(cleanUrl(rel));
   const out=path.join('dist/percorsi',slugPath(rel),'index.html');
@@ -374,6 +387,9 @@ if(fs.existsSync('posters'))for(const f of walk('posters')){
  const out=path.join('dist/posters',rel);
  fs.mkdirSync(path.dirname(out),{recursive:true});
  fs.writeFileSync(out,Buffer.from(fs.readFileSync(f,'utf8'),'base64'));posters++;}
+fs.mkdirSync('dist/cartine/coste-sorrentina-amalfitana',{recursive:true});
+fs.writeFileSync('dist/cartine/coste-sorrentina-amalfitana/index.html',costePage());
+pageUrls.push('/cartine/coste-sorrentina-amalfitana/');
 fs.writeFileSync('dist/index.html',cleanIndex());
 const urls=['/',...[...new Set(pageUrls)].sort()];
 fs.writeFileSync('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.map(u=>'<url><loc>https://sentieri-penisola.vercel.app'+u+'</loc></url>').join('\n')+'\n</urlset>\n');
