@@ -128,7 +128,7 @@ const internalize=(buf,rel)=>{
 };
 const cleanIndex=()=>{
  let s=fs.readFileSync('index.html','utf8');
- const U=`const U=u=>{u=String(u);if(u.startsWith('/'))return u;u=u.replace(/^giovis\\//,'');if(/\\.html?$/i.test(u))return '/percorsi/'+u.split('/').map(x=>{try{x=decodeURIComponent(x)}catch(e){}return x.replace(/\\.html?$/i,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')}).filter(Boolean).join('/')+'/';if(/(^|\/)(maps|trailmaps|QR)\//i.test(u)&&/\.webp$/i.test(u))return '/cartine/'+u.replace(/\.webp$/i,'').split('/').map(x=>x.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')).filter(Boolean).join('/')+'/';return '/media/'+u.split('/').map(encodeURIComponent).join('/')};`;
+ const U=`const U=u=>{u=String(u);if(u.startsWith('/'))return u;if(u.startsWith('giovis/'))u=u.slice(7);const low=u.toLowerCase(),slug=x=>{try{x=decodeURIComponent(x)}catch(e){}return x.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')};if(low.endsWith('.htm')||low.endsWith('.html'))return '/percorsi/'+u.split('/').map(x=>slug(x.replace(/[.](html?)$/i,''))).filter(Boolean).join('/')+'/';if((low.startsWith('maps/')||low.startsWith('trailmaps/')||low.startsWith('qr/'))&&low.endsWith('.webp'))return '/cartine/'+u.slice(0,-5).split('/').map(slug).filter(Boolean).join('/')+'/';return '/media/'+u.split('/').map(encodeURIComponent).join('/')};`;
  s=s.replace('const $=i=>document.getElementById(i);','const $=i=>document.getElementById(i);\n'+U);
  s=s.replace(/href="giovis\/\$\{([^}]+)\}"/g,'href="${U($1)}"');
  s=s.replace(/data-src="giovis\/\$\{([^}]+)\}"/g,'data-src="${U($1)}"');
